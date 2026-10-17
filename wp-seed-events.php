@@ -49,6 +49,7 @@ require_once __DIR__ . '/includes/admin/occurrence-projection.php';
 require_once __DIR__ . '/includes/admin/lifecycle-index.php';
 require_once __DIR__ . '/includes/admin/lifecycle-index-backfill.php';
 require_once __DIR__ . '/includes/admin/lifecycle-filter.php';
+require_once __DIR__ . '/includes/admin/event-list-sorting.php';
 require_once __DIR__ . '/includes/admin/github-updater.php';
 require_once __DIR__ . '/includes/admin/people-suggestions.php';
 require_once __DIR__ . '/includes/admin/contact-migration.php';
@@ -968,7 +969,9 @@ function wp_seed_events_event_admin_column_styles() {
 }
 
 function wp_seed_events_event_admin_sortable_columns( $columns ) {
+	$columns['wp_seed_event_types'] = 'wp_seed_event_types';
 	$columns['wp_seed_event_next_date'] = 'wp_seed_event_next_date';
+	$columns['wp_seed_event_place'] = 'wp_seed_event_place';
 
 	return $columns;
 }
