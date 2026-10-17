@@ -49,9 +49,9 @@ function wp_seed_events_admin_type_sort_expression() {
 
 /**
  * SQL ordering before LIMIT: one row per event, stable ID tie break.
- * Dates use MIN(start date) over all projected occurrences, including cancelled
- * ones; undated/to-schedule events have no dated projection and sort last.
- * The existing Dates column keeps its lifecycle summary (next/last active date).
+ * Dates use the date already displayed by the lifecycle summary: earliest active
+ * occurrence whose end has not passed, otherwise latest active occurrence.
+ * Undated/to-schedule/cancelled-only events have no displayed date and sort last.
  */
 function wp_seed_events_sort_event_admin_columns( $clauses, $query ) {
 	global $wpdb;
@@ -73,9 +73,16 @@ function wp_seed_events_sort_event_admin_columns( $clauses, $query ) {
 		$key = 'wse_sort_place.post_title';
 	} else {
 		$table = wp_seed_events_occurrence_projection_table_name();
-		$clauses['join'] .= " LEFT JOIN (SELECT event_id, MIN(NULLIF(LEFT(start_raw, 10), '')) AS first_date
-			FROM {$table} GROUP BY event_id) AS wse_sort_dates ON wse_sort_dates.event_id = {$wpdb->posts}.ID";
-		$key = 'wse_sort_dates.first_date';
+		// Same local-minute clock and end-inclusive boundary as normalize_occurrence().
+		$clauses['join'] .= $wpdb->prepare(
+			" LEFT JOIN (SELECT event_id, COALESCE(
+				MIN(CASE WHEN end_sort >= %s THEN NULLIF(LEFT(start_sort, 10), '') END),
+				MAX(NULLIF(LEFT(start_sort, 10), ''))
+			) AS display_date FROM {$table} WHERE is_cancelled = 0 GROUP BY event_id)
+			AS wse_sort_dates ON wse_sort_dates.event_id = {$wpdb->posts}.ID",
+			current_time( 'Y-m-d H:i' )
+		);
+		$key = 'wse_sort_dates.display_date';
 	}
 	$key = "NULLIF(({$key}), '')";
 	$clauses['orderby'] = "({$key} IS NULL) ASC, {$key} {$order}, {$wpdb->posts}.ID ASC";

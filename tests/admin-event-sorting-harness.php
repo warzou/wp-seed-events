@@ -3,6 +3,7 @@
 define('ABSPATH',__DIR__);
 $admin=true;$hooks=array();
 function is_admin(){return $GLOBALS['admin'];}
+function current_time($format){return '2026-10-17 12:00';}
 function add_filter($hook,$callback,$priority=10,$args=1){$GLOBALS['hooks'][$hook]=$callback;}
 function wp_seed_events_event_type_options(){return array('z'=>'Zulu','a'=>'Alpha','q'=>"Quote's type");}
 function wp_seed_events_occurrence_projection_table_name(){return 'wp_occurrences';}
