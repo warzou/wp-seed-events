@@ -9,8 +9,12 @@ function esc_html__($v,$domain){return htmlspecialchars($v,ENT_QUOTES);}
 function shortcode_atts($defaults,$atts,$name){return array_merge($defaults,$atts);}
 function wp_seed_events_get_event_data($id){return array('id'=>(int)$id,'title'=>'Titre','url'=>'https://example.org/event/'.$id);}
 function get_option($key,$default){return 9;}
-function get_post_type($id){return 'page';}
-function get_post($id){return (object)array('post_type'=>'page','post_content'=>'CONTENT');}
+function get_post_type($id){return $id===42?'wp_seed_event':'page';}
+function get_post($id){return (object)array('ID'=>$id,'post_type'=>get_post_type($id),'post_status'=>'publish','post_password'=>'','post_title'=>'Titre','post_content'=>'CONTENT','post_excerpt'=>'');}
+function get_the_title($id){return 'Titre';}
+function get_permalink($id){return 'https://example.org/event/'.$id;}
+function get_post_meta($id,$key,$single=true){return '';}
+function wp_seed_events_get_event_media($id){return array('communication_visual'=>null,'featured_image'=>null);}
 function apply_filters($name,$value){
  if(!empty($GLOBALS['fail']))throw new RuntimeException('render failed');
  return $value.(!empty($GLOBALS['inline'])?wp_seed_events_event_share_shortcode(array()):'');

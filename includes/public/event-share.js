@@ -55,6 +55,7 @@
 	function nativeShare(button) {
 		var url = button.getAttribute('data-share-url') || '';
 		var title = button.getAttribute('data-share-title') || '';
+		var text = button.getAttribute('data-share-text') || '';
 		if (button.disabled) { return; }
 		shareFeedback(button, '');
 		if (button.getAttribute('aria-expanded') === 'true') {
@@ -73,7 +74,9 @@
 		button.disabled = true;
 		try {
 			// Call during the click, before awaiting anything: Web Share needs user activation.
-			Promise.resolve(navigator.share({ title: title, url: url })).then(function () {
+			var payload = { title: title, url: url };
+			if (text) { payload.text = text; }
+			Promise.resolve(navigator.share(payload)).then(function () {
 				// Resolution does not certify delivery to another application.
 			}, failed).then(function () { button.disabled = false; });
 		} catch (error) {

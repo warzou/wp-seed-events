@@ -6,14 +6,25 @@
  */
 
 defined( 'ABSPATH' ) || exit;
+require_once __DIR__ . '/share-metadata.php';
 
 function wp_seed_events_event_share_data( $event ) {
 	if ( ! is_array( $event ) ) {
 		return array();
 	}
+	if ( ! empty( $event['id'] ) && function_exists( 'get_post' ) ) {
+		$post = get_post( (int) $event['id'] );
+		if ( ! $post || 'wp_seed_event' !== $post->post_type || 'publish' !== $post->post_status || '' !== (string) $post->post_password ) {
+			return array();
+		}
+	}
 
-	$title = trim( wp_strip_all_tags( (string) ( $event['title'] ?? '' ) ) );
-	$url   = esc_url_raw( (string) ( $event['url'] ?? '' ) );
+	$metadata = ! empty( $event['id'] ) && function_exists( 'get_post' )
+		? wp_seed_events_get_event_share_metadata( $event['id'] )
+		: wp_seed_events_resolve_event_share_metadata( $event, wp_seed_events_event_share_overrides( (int) ( $event['id'] ?? 0 ) ) );
+	$title = $metadata['title'] ?? '';
+	$url = $metadata['url'] ?? '';
+	$text = $metadata['description'] ?? '';
 
 	if ( '' === $title || '' === $url ) {
 		return array();
@@ -21,8 +32,9 @@ function wp_seed_events_event_share_data( $event ) {
 
 	return array(
 		'title'     => $title,
+		'text'      => $text,
 		'url'       => $url,
-		'email_url' => 'mailto:?subject=' . rawurlencode( $title ) . '&body=' . rawurlencode( $title . "\r\n\r\n" . $url ),
+		'email_url' => 'mailto:?subject=' . rawurlencode( $title ) . '&body=' . rawurlencode( $title . "\r\n\r\n" . ( '' !== $text ? $text . "\r\n\r\n" : '' ) . $url ),
 	);
 }
 
@@ -78,7 +90,7 @@ function wp_seed_events_share_action_label( $label, $attributes, $decorative = '
 /** The primary action supports native sharing and its associated fallback. */
 function wp_seed_events_render_native_share_button( $share, $panel_id = '', $options = array() ) {
 	return '<button type="button" hidden data-wp-seed-event-share-native aria-expanded="false" aria-controls="' . esc_attr( $panel_id ) . '" data-share-title="' . esc_attr( $share['title'] )
-		. '" data-share-url="' . esc_url( $share['url'] ) . '"' . wp_seed_events_share_html_attributes( $options['action_attributes']['share'] ?? array() ) . '>'
+		. '" data-share-text="' . esc_attr( $share['text'] ) . '" data-share-url="' . esc_url( $share['url'] ) . '"' . wp_seed_events_share_html_attributes( $options['action_attributes']['share'] ?? array() ) . '>'
 		. ( empty( $options['action_attributes']['share'] ) ? esc_attr( $options['label'] ?? 'Partager' ) : wp_seed_events_share_action_label( $options['label'] ?? 'Partager', $options['action_attributes']['share'] ) ) . '</button>';
 }
 
