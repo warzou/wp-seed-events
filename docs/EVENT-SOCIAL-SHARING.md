@@ -35,6 +35,11 @@ standard meta description when a short description exists. Page title,
 canonical and JSON-LD are untouched. A custom theme emitting tags outside
 wp_head must declare its metadata owner explicitly.
 
+The capture spans priorities `-PHP_INT_MAX` to `PHP_INT_MAX` to inspect the
+whole hook for existing tags. At finalization, missing social tags are prefixed
+before the captured output, ahead of large Divi styles and scripts. Original
+head bytes and their relative order remain intact; this changes placement only.
+
 Loaded Rank Math, Yoast and AIOSEO suppress the standalone emitter; installation
 alone does not. Other integrations can declare ownership through
 `wp_seed_events_social_metadata_provider` (default `native`). No SEO plugin is

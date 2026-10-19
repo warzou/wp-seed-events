@@ -65,11 +65,13 @@ function wp_seed_events_social_head_end() {
 	unset( $GLOBALS['wp_seed_events_social_head_level'] );
 	$GLOBALS['wp_seed_events_social_head_rendered'] = true;
 	// Do not infer absence from configuration: inspect what the head actually emitted.
-	echo $existing; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- original head bytes.
 	if ( 'native' === wp_seed_events_social_metadata_provider() ) {
 		echo wp_seed_events_social_metadata_tags( wp_seed_events_social_metadata_context(), $existing ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped at construction.
 	}
+	// Put missing social tags before captured styles/scripts; keep all original bytes intact.
+	echo $existing; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- original head bytes.
 }
 
+// Inspect the whole hook for duplicates, then prefix new tags at its earliest output boundary.
 add_action( 'wp_head', 'wp_seed_events_social_head_start', -PHP_INT_MAX );
 add_action( 'wp_head', 'wp_seed_events_social_head_end', PHP_INT_MAX );

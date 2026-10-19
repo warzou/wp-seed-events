@@ -3,7 +3,7 @@
 define('ABSPATH', __DIR__.'/');
 $GLOBALS['meta']=array();$GLOBALS['provider']='native';$GLOBALS['context']=true;
 $GLOBALS['posts']=array(1=>(object)array('ID'=>1,'post_type'=>'wp_seed_event','post_status'=>'publish','post_password'=>'','post_title'=>'Concert & rencontre','post_content'=>'This must not become share text.','post_excerpt'=>'Nor this excerpt.'));
-function add_action(...$args){}
+function add_action($hook,$callback,$priority=10,...$args){$GLOBALS['hooks'][$hook][$callback]=$priority;}
 function apply_filters($name,$value){return $name==='wp_seed_events_social_metadata_provider'?($GLOBALS['provider']??$value):$value;}
 function wp_strip_all_tags($s,$remove=false){return strip_tags($s);}
 function esc_url_raw($s,$protocols=null){return $s;}
@@ -57,7 +57,14 @@ check($without['description']===''&&!str_contains($noDescription,'description"')
 $withoutHtml=wp_seed_events_render_event_share_menu($event);
 $GLOBALS['primary']=null;$noImage=wp_seed_events_social_metadata_tags(wp_seed_events_get_event_share_metadata(1));check(!str_contains($noImage,'og:image')&&str_contains($noImage,'content="summary"'),'no flyer omits image tags');
 $GLOBALS['meta'][1]['_wp_seed_event_short_description']='Résumé API.';$noImageShare=wp_seed_events_render_event_share_menu($event);$GLOBALS['primary']=image(10);
-ob_start();wp_seed_events_social_head_start();echo $existing;wp_seed_events_social_head_end();$head=ob_get_clean();check(str_starts_with($head,$existing)&&substr_count($head,'application/ld+json')===1,'original head and schema bytes preserved');
+check($GLOBALS['hooks']['wp_head']['wp_seed_events_social_head_start']===-PHP_INT_MAX&&$GLOBALS['hooks']['wp_head']['wp_seed_events_social_head_end']===PHP_INT_MAX,'capture spans all head priorities for duplicate detection');
+ob_start();wp_seed_events_social_head_start();echo $existing;wp_seed_events_social_head_end();$head=ob_get_clean();check($head===wp_seed_events_social_metadata_tags($metadata,$existing).$existing&&substr_count($head,'application/ld+json')===1,'early tags keep original head and schema bytes unchanged');
+ob_start();wp_seed_events_social_head_start();wp_seed_events_social_head_end();check(ob_get_clean()==='','repeated head hook emits no duplicate social tags');
+unset($GLOBALS['wp_seed_events_social_head_rendered']);$largeHead='<title>Original title</title><style id="divi-critical">'.str_repeat('a',100000).'</style><script type="application/ld+json">{"@type":"Event"}</script>';
+ob_start();wp_seed_events_social_head_start();echo $largeHead;wp_seed_events_social_head_end();$earlyHead=ob_get_clean();
+check($earlyHead===wp_seed_events_social_metadata_tags($metadata,$largeHead).$largeHead,'values and original head bytes preserved with large Divi CSS');
+check(strpos($earlyHead,'property="og:title"')<strpos($earlyHead,'<style')&&strpos($earlyHead,'property="og:image"')<strpos($earlyHead,'<style'),'OG before large Divi CSS');
+check(strpos($earlyHead,'name="twitter:card"')<strpos($earlyHead,'<style')&&substr_count($earlyHead,'property="og:image"')===1,'Twitter early and image emitted once');
 unset($GLOBALS['wp_seed_events_social_head_rendered']);$GLOBALS['provider']='rank_math';ob_start();wp_seed_events_social_head_start();echo $existing;wp_seed_events_social_head_end();check(ob_get_clean()===$existing,'active SEO suppresses standalone emitter');
 $GLOBALS['provider']='native';$GLOBALS['context']=false;check(wp_seed_events_social_metadata_context()===array(),'singular scope');$GLOBALS['context']=true;
 $share=wp_seed_events_event_share_data($event);parse_str(parse_url($share['email_url'],PHP_URL_QUERY),$mail);check(str_contains($mail['body'],'Résumé API.')&&str_ends_with($mail['body'],$event['url']),'email uses the same editorial text and permalink');
