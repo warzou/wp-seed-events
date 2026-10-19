@@ -148,7 +148,8 @@ function wp_seed_events_render_short_description_field( $post ) {
 		<label for="wp-seed-event-short-description"><strong>Description courte (facultative)</strong></label>
 	</p>
 	<textarea id="wp-seed-event-short-description" name="wp_seed_event_short_description" rows="5" class="widefat"><?php echo esc_textarea( $value ); ?></textarea>
-	<p class="description">Utilisée dans les listes et cartes. Si ce champ est vide, un extrait de la description sera généré automatiquement. Une coupure « Lire la suite » dans la description est utilisée en priorité. L’extrait automatique est limité à 40 mots.</p>
+	<p class="description">Facultative. Cette description est également utilisée lors du partage de l’événement et pour l’aperçu du lien sur les réseaux sociaux. Si elle est vide, le partage n’ajoute pas de texte.</p>
+	<p class="description">Pour les listes et cartes, si ce champ est vide, un extrait de la description sera généré automatiquement. Une coupure « Lire la suite » dans la description est utilisée en priorité. L’extrait automatique est limité à 40 mots.</p>
 	<?php
 }
 

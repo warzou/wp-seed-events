@@ -21,7 +21,7 @@ function wp_seed_events_event_share_data( $event ) {
 
 	$metadata = ! empty( $event['id'] ) && function_exists( 'get_post' )
 		? wp_seed_events_get_event_share_metadata( $event['id'] )
-		: wp_seed_events_resolve_event_share_metadata( $event, wp_seed_events_event_share_overrides( (int) ( $event['id'] ?? 0 ) ) );
+		: wp_seed_events_resolve_event_share_metadata( $event );
 	$title = $metadata['title'] ?? '';
 	$url = $metadata['url'] ?? '';
 	$text = $metadata['description'] ?? '';

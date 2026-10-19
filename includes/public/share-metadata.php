@@ -56,48 +56,19 @@ function wp_seed_events_share_image( $image ) {
 	);
 }
 
-/** The sole fallback resolver, usable with Event Data by every renderer. */
-function wp_seed_events_resolve_event_share_metadata( $event, $overrides = array() ) {
+/** Share existing editorial fields, without a second set of event data. */
+function wp_seed_events_resolve_event_share_metadata( $event ) {
 	if ( ! is_array( $event ) ) {
 		return array();
 	}
-	$title = wp_seed_events_share_plain_text( $overrides['title'] ?? '' );
-	$title = '' !== $title ? $title : wp_seed_events_share_plain_text( $event['title'] ?? '' );
+	$title = wp_seed_events_share_plain_text( $event['title'] ?? '' );
 	$url = wp_seed_events_share_public_url( $event['url'] ?? '' );
 	if ( '' === $title || '' === $url ) {
 		return array();
 	}
-	$description = wp_seed_events_share_description_text( $overrides['description'] ?? '' );
-	foreach ( array( $event['short_description'] ?? '', $event['excerpt'] ?? $event['short_description_effective'] ?? '', $event['description'] ?? '' ) as $candidate ) {
-		if ( '' !== $description ) {
-			break;
-		}
-		$candidate = wp_seed_events_share_description_text( $candidate );
-		if ( '' !== $candidate && $candidate !== $title ) {
-			$description = $candidate;
-			break;
-		}
-	}
-	$image = null;
-	foreach ( array( $overrides['image'] ?? null, $event['communication_visual'] ?? null, $event['featured_image'] ?? null ) as $candidate ) {
-		$image = wp_seed_events_share_image( $candidate );
-		if ( null !== $image ) {
-			break;
-		}
-	}
+	$description = wp_seed_events_share_description_text( $event['short_description'] ?? '' );
+	$image = wp_seed_events_share_image( $event['communication_visual'] ?? null );
 	return array( 'title' => $title, 'description' => $description, 'image' => $image, 'url' => $url );
-}
-
-function wp_seed_events_event_share_overrides( $event_id ) {
-	if ( ! $event_id || ! function_exists( 'get_post_meta' ) ) {
-		return array();
-	}
-	$image_id = (int) get_post_meta( $event_id, '_wp_seed_event_share_image_id', true );
-	return array(
-		'title' => get_post_meta( $event_id, '_wp_seed_event_share_title', true ),
-		'description' => get_post_meta( $event_id, '_wp_seed_event_share_description', true ),
-		'image' => $image_id && function_exists( 'wp_seed_events_get_media_object' ) ? wp_seed_events_get_media_object( $image_id, 'image/' ) : null,
-	);
 }
 
 /** Public API: no draft/password data, no dependency on lifecycle/rendering APIs. */
@@ -110,8 +81,7 @@ function wp_seed_events_get_event_share_metadata( $event_id ) {
 	$event = array(
 		'id' => $post->ID, 'title' => get_the_title( $post->ID ), 'url' => get_permalink( $post->ID ),
 		'short_description' => get_post_meta( $post->ID, '_wp_seed_event_short_description', true ),
-		'excerpt' => $post->post_excerpt, 'description' => $post->post_content,
-		'communication_visual' => $media['communication_visual'], 'featured_image' => $media['featured_image'],
+		'communication_visual' => $media['communication_visual'],
 	);
-	return wp_seed_events_resolve_event_share_metadata( $event, wp_seed_events_event_share_overrides( $post->ID ) );
+	return wp_seed_events_resolve_event_share_metadata( $event );
 }

@@ -61,7 +61,6 @@ require_once __DIR__ . '/includes/public/people.php';
 require_once __DIR__ . '/includes/public/calendar.php';
 require_once __DIR__ . '/includes/public/sharing.php';
 require_once __DIR__ . '/includes/public/social-metadata.php';
-require_once __DIR__ . '/includes/admin/share-metadata.php';
 require_once __DIR__ . '/includes/public/lightbox.php';
 require_once __DIR__ . '/includes/public/collections.php';
 require_once __DIR__ . '/includes/public/occurrence-collections.php';
