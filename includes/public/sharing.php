@@ -110,7 +110,11 @@ function wp_seed_events_render_event_share_menu( $event, $layout = 'inline', $op
 		return '';
 	}
 
-	$GLOBALS['wp_seed_events_share_script_required'] = true;
+	$is_template_event = isset( $GLOBALS['wp_seed_events_template_share_context'] )
+		&& (int) ( $event['id'] ?? 0 ) === $GLOBALS['wp_seed_events_template_share_context']['event_id'];
+	if ( $is_template_event && $GLOBALS['wp_seed_events_template_share_context']['rendered'] ) {
+		return '';
+	}
 
 	static $instance = 0;
 	$panel_id = 'wp-seed-event-share-panel-' . ++$instance;
@@ -140,6 +144,10 @@ function wp_seed_events_render_event_share_menu( $event, $layout = 'inline', $op
 		$primary .= $actions[ $action ];
 	}
 	if ( '' === $primary ) { return ''; }
+	if ( $is_template_event ) {
+		$GLOBALS['wp_seed_events_template_share_context']['rendered'] = true;
+	}
+	$GLOBALS['wp_seed_events_share_script_required'] = true;
 	// Both historical layout values use the same builder-independent component.
 	return '<div class="wp-seed-event-share wp-seed-event-share--inline' . ( empty( $options['root_class'] ) || ! is_scalar( $options['root_class'] ) ? '' : ' ' . esc_attr( $options['root_class'] ) ) . '" data-wp-seed-event-share>'
 		. '<div class="wp-seed-event-share__actions">' . $primary
@@ -152,13 +160,24 @@ function wp_seed_events_render_event_share_menu( $event, $layout = 'inline', $op
 /** Available in the core Shortcode block, without a builder dependency. */
 function wp_seed_events_event_share_shortcode( $atts ) {
 	$atts = shortcode_atts( array( 'id' => 0, 'layout' => 'inline', 'secondary_actions' => 'none' ), $atts, 'wp_seed_event_share' );
-	$event_id = wp_seed_events_public_shortcode_event_id( $atts['id'] );
-	$html = wp_seed_events_render_event_share_menu( wp_seed_events_public_event_data( $event_id ), $atts['layout'], array( 'secondary_actions' => $atts['secondary_actions'] ) );
-	if ( '' !== $html && isset( $GLOBALS['wp_seed_events_template_share_context'] )
-		&& $event_id === $GLOBALS['wp_seed_events_template_share_context']['event_id'] ) {
-		$GLOBALS['wp_seed_events_template_share_context']['rendered'] = true;
+	$raw_id = $atts['id'];
+	if ( ! is_scalar( $raw_id ) || ! preg_match( '/^\d*$/D', trim( (string) $raw_id ) ) ) {
+		return '';
 	}
-	return $html;
+	$event_id = wp_seed_events_public_shortcode_event_id( $raw_id );
+	if ( 0 === $event_id && function_exists( 'wp_seed_events_divi_resolve_event_id' )
+		&& in_array( get_post_type( get_the_ID() ), array( 'et_body_layout', 'et_header_layout', 'et_footer_layout' ), true ) ) {
+		$event_id = wp_seed_events_divi_resolve_event_id();
+	}
+	if ( 0 === $event_id ) {
+		return '';
+	}
+
+	return wp_seed_events_render_event_share_menu(
+		wp_seed_events_public_event_data( $event_id ),
+		$atts['layout'],
+		array( 'secondary_actions' => $atts['secondary_actions'] )
+	);
 }
 
 function wp_seed_events_render_public_share_script() {

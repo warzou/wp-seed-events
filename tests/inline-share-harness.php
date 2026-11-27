@@ -40,6 +40,7 @@ check(str_contains($inline, 'x=1&amp;y=2') && str_contains($inline, 'aria-hidden
 check(wp_seed_events_render_event_share_menu(array(), 'inline')==='', 'empty event renders nothing');
 $GLOBALS['wp_seed_events_template_share_context'] = array('event_id'=>42,'rendered'=>false);
 check(normalize_ids(wp_seed_events_event_share_shortcode(array()))===normalize_ids($inline) && $GLOBALS['wp_seed_events_template_share_context']['rendered'], 'shortcode claims automatic share for matching template event');
+$GLOBALS['wp_seed_events_template_share_context']['rendered'] = false;
 check(substr_count(explode('</div>',wp_seed_events_event_share_shortcode(array('secondary_actions'=>'both')))[0], '<button ')===2, 'shortcode forwards secondary options');
 check(str_contains($inline, '<noscript><a href="mailto:'), 'no-JS retains functional email instead of dead primary button');
 $GLOBALS['wp_seed_events_template_share_context'] = array('event_id'=>99,'rendered'=>false);
