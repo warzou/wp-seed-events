@@ -8,6 +8,11 @@
     var conditionName = 'wpSeedEventsHasResults';
     var label = 'WP Seed Events — Événements disponibles';
     var currentTypeConditionName = 'wpSeedEventsCurrentEventHasType';
+    var currentStatusName = 'wpSeedEventsCurrentEventHasStatus';
+    var currentDatesName = 'wpSeedEventsCurrentEventHasDates';
+    var currentStatusLabel = 'WPSEvents — Statut de l’événement courant';
+    var currentDatesLabel = 'WPSEvents — Dates de l’événement courant disponibles';
+    var currentStatuses = Array.isArray(data.currentEventStatuses) ? data.currentEventStatuses : [];
     var currentTypeLabel = 'WPSEvents — Type de l’événement courant';
     var eventTypes = Array.isArray(data.eventTypes) ? data.eventTypes : [];
     var currentEventTypes = Array.isArray(data.currentEventTypes) ? data.currentEventTypes : [];
@@ -148,6 +153,31 @@
         ));
     }
 
+    function DisplayRule(props) {
+        var settings = props.item.conditionSettings || {};
+        return field('Afficher lorsque', React.createElement('select', {
+            value: settings.displayRule || 'is',
+            onChange: function(event) { updateSetting(props.setItem, 'displayRule', event.target.value); }
+        }, React.createElement('option', {value:'is'}, 'La condition est satisfaite'), React.createElement('option', {value:'not'}, 'La condition n’est pas satisfaite')));
+    }
+    function CurrentEventStatusSettings(props) {
+        var settings = props.item.conditionSettings || {};
+        var selected = Array.isArray(settings.eventStatuses) ? settings.eventStatuses : [];
+        return React.createElement('div', null, React.createElement(DisplayRule, props), field('Statuts canoniques', React.createElement('div', null, currentStatuses.map(function(option) {
+            return React.createElement('label', {key: option.value}, React.createElement('input', {
+                type: 'checkbox', checked: selected.indexOf(option.value) !== -1,
+                onChange: function(event) { updateSetting(props.setItem, 'eventStatuses', event.target.checked ? selected.concat([option.value]) : selected.filter(function(value) { return value !== option.value; })); }
+            }), ' ', option.label);
+        }))));
+    }
+    function CurrentEventDatesSettings(props) {
+        var settings = props.item.conditionSettings || {};
+        return React.createElement('div', null, React.createElement(DisplayRule, props),
+            field('Sélection canonique', React.createElement('select', {value: settings.dateSelection || 'all_upcoming', onChange: function(event) { updateSetting(props.setItem, 'dateSelection', event.target.value); }},
+                [['all_upcoming','Toutes les séances à venir'],['all_past','Toutes les séances passées'],['all','Toutes les séances datées'],['next','Prochaine séance active'],['first','Première séance'],['last','Dernière séance']].map(function(option) { return React.createElement('option', {key:option[0],value:option[0]},option[1]); }))),
+            field('Inclure les séances annulées', React.createElement('input', {type:'checkbox', checked: settings.includeCancelled === 'on', onChange:function(event) { updateSetting(props.setItem,'includeCancelled',event.target.checked ? 'on' : 'off'); }})));
+    }
+
     hooks.addFilter(
         'divi.fieldLibrary.conditionalDisplay.conditionsStore',
         'wp-seed-events/event-results/conditions-store',
@@ -162,6 +192,7 @@
                 next.push({ name: currentTypeConditionName, label: currentTypeLabel, category: 'postInfo' });
             }
 
+            [[currentStatusName,currentStatusLabel],[currentDatesName,currentDatesLabel]].forEach(function(option) { if(!next.some(function(condition) { return condition.name === option[0]; })) next.push({name:option[0],label:option[1],category:"postInfo"}); });
             return next;
         }
     );
@@ -170,6 +201,9 @@
         'divi.fieldLibrary.conditionalDisplay.initialCustomItemEdit',
         'wp-seed-events/event-results/initial-item',
         function (item, selectedName, id, operator) {
+            if (selectedName === currentStatusName || selectedName === currentDatesName) {
+                return { id: id, conditionName: selectedName, operator: operator, conditionSettings: { displayRule:'is', enableCondition:'on', adminLabel: selectedName === currentStatusName ? currentStatusLabel : currentDatesLabel, eventStatuses:[], dateSelection:'all_upcoming', includeCancelled:'off' } };
+            }
             if (conditionName !== selectedName && currentTypeConditionName !== selectedName) {
                 return item;
             }
@@ -222,6 +256,8 @@
                 return React.createElement(CurrentEventTypeSettings, { item: item, setItem: setItem });
             }
 
+            if (currentStatusName === item.conditionName) return React.createElement(CurrentEventStatusSettings, {item:item,setItem:setItem});
+            if (currentDatesName === item.conditionName) return React.createElement(CurrentEventDatesSettings, {item:item,setItem:setItem});
             return component;
         }
     );
@@ -234,6 +270,8 @@
                 return 'Afficher selon le nombre d’événements correspondant à la collection.';
             }
 
+            if (currentStatusName === selectedName) return 'Statut canonique de l’événement courant (V2).';
+            if (currentDatesName === selectedName) return 'Masquer le groupe complet si la sélection canonique de dates est vide.';
             return currentTypeConditionName === selectedName
                 ? 'Afficher lorsque l’événement courant possède au moins un des types sélectionnés.'
                 : tooltip;

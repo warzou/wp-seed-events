@@ -36,6 +36,7 @@ class WP_Seed_Events_Divi_Event_Document_Module implements DependencyInterface {
 					'post_id'       => array( 'sanitize_callback' => 'absint' ),
 					'loop_id'       => array( 'sanitize_callback' => 'absint' ),
 					'show_document' => array( 'sanitize_callback' => 'sanitize_key' ),
+                    'show_format' => array( 'sanitize_callback' => 'sanitize_key' ),
 					'link_text'     => array( 'sanitize_callback' => 'sanitize_text_field' ),
 					'name_display'  => array( 'sanitize_callback' => 'sanitize_key' ),
 					'name_position' => array( 'sanitize_callback' => 'sanitize_key' ),
@@ -56,7 +57,8 @@ class WP_Seed_Events_Divi_Event_Document_Module implements DependencyInterface {
 	private static function normalize_options( $values ) {
 		$values = is_array( $values ) ? $values : array();
 		return array(
-			'show_document' => is_scalar( $values['show_document'] ?? null ) ? (string) $values['show_document'] : 'on',
+			'show_format' => is_scalar($values['show_format']??null)?(string)$values['show_format']:'off',
+            'show_document' => is_scalar( $values['show_document'] ?? null ) ? (string) $values['show_document'] : 'on',
 			'link_text'     => is_scalar( $values['link_text'] ?? null ) ? (string) $values['link_text'] : 'Télécharger le document',
 			'name_display'  => is_scalar( $values['name_display'] ?? null ) ? (string) $values['name_display'] : 'text_name',
 			'name_position' => is_scalar( $values['name_position'] ?? null ) ? (string) $values['name_position'] : 'inline',
@@ -87,6 +89,7 @@ class WP_Seed_Events_Divi_Event_Document_Module implements DependencyInterface {
 		$options = self::normalize_options(
 			array(
 				'show_document' => $request->get_param( 'show_document' ),
+                'show_format' => $request->get_param('show_format'),
 				'link_text'     => $request->get_param( 'link_text' ),
 				'name_display'  => $request->get_param( 'name_display' ),
 				'name_position' => $request->get_param( 'name_position' ),
@@ -124,8 +127,12 @@ class WP_Seed_Events_Divi_Event_Document_Module implements DependencyInterface {
 
 	public static function module_styles( $args ) {
 		$styles = array();
-		foreach ( array( 'module', 'linkStyle', 'nameStyle' ) as $attr_name ) {
-			$styles[] = $args['elements']->style( array( 'attrName' => $attr_name ) );
+		foreach ( array( 'module', 'linkStyle', 'nameStyle', 'documentsStyle', 'documentStyle' ) as $attr_name ) {
+			$style_args = array( 'attrName' => $attr_name );
+            if (in_array($attr_name, array('documentsStyle'), true)) {
+                $style_args['styleProps']['layout'] = array('important'=>true,'render'=>array('display'=>true),'defaultPrintedStyleAttr'=>array('desktop'=>array('value'=>array('display'=>'itemStyle' === $attr_name ? 'list-item' : 'block'))));
+            }
+            $styles[] = $args['elements']->style( $style_args );
 		}
 		Style::add( array( 'id' => $args['id'], 'name' => $args['name'], 'orderIndex' => $args['orderIndex'], 'storeInstance' => $args['storeInstance'], 'styles' => $styles ) );
 	}

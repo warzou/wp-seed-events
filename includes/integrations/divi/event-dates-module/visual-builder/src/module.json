@@ -436,7 +436,61 @@
           "spacing": {
             "component": {
               "props": {
-                "groupLabel": "Occurrence"
+                "groupLabel": "Séance / Espacements",
+                "dynamicSubgroupHost": true
+              }
+            }
+          },
+          "layout": {
+            "component": {
+              "props": {
+                "groupLabel": "Séance / Disposition",
+                "dynamicSubgroupHost": true
+              }
+            }
+          },
+          "sizing": {
+            "component": {
+              "props": {
+                "groupLabel": "Séance / Dimensions",
+                "dynamicSubgroupHost": true
+              }
+            }
+          },
+          "background": {
+            "component": {
+              "props": {
+                "groupLabel": "Séance / Fond",
+                "dynamicSubgroupHost": true
+              }
+            }
+          },
+          "border": {
+            "component": {
+              "props": {
+                "groupLabel": "Séance / Bordure",
+                "dynamicSubgroupHost": true
+              }
+            }
+          }
+        }
+      },
+      "styleProps": {
+        "spacing": {
+          "important": true
+        },
+        "sizing": {
+          "important": true
+        },
+        "layout": {
+          "important": true,
+          "render": {
+            "display": true
+          },
+          "defaultPrintedStyleAttr": {
+            "desktop": {
+              "value": {
+                "display": "list-item"
               }
             }
           }
@@ -702,6 +756,53 @@
                 "name": "divi/color-picker"
               },
               "description": "Sans effet lorsque le type de puce est Aucune."
+            }
+          }
+        },
+        "decoration": {
+          "layout": {
+            "component": {
+              "props": {
+                "groupLabel": "Liste des séances / Disposition",
+                "dynamicSubgroupHost": true
+              }
+            }
+          },
+          "spacing": {
+            "component": {
+              "props": {
+                "groupLabel": "Liste des séances / Espacements",
+                "dynamicSubgroupHost": true
+              }
+            }
+          },
+          "sizing": {
+            "component": {
+              "props": {
+                "groupLabel": "Liste des séances / Dimensions",
+                "dynamicSubgroupHost": true
+              }
+            }
+          }
+        }
+      },
+      "styleProps": {
+        "spacing": {
+          "important": true
+        },
+        "sizing": {
+          "important": true
+        },
+        "layout": {
+          "important": true,
+          "render": {
+            "display": true
+          },
+          "defaultPrintedStyleAttr": {
+            "desktop": {
+              "value": {
+                "display": "block"
+              }
             }
           }
         }

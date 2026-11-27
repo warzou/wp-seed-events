@@ -135,6 +135,9 @@ function wp_seed_events_divi_evaluate_event_results_condition( $result, $conditi
 		return wp_seed_events_divi_event_results_condition_matches_count( $condition_settings );
 	}
 
+	if (wp_seed_events_divi_current_event_status_condition_name() === $condition_name) return wp_seed_events_divi_current_event_status_condition_matches($condition_settings);
+	if (wp_seed_events_divi_current_event_dates_condition_name() === $condition_name) return wp_seed_events_divi_current_event_dates_condition_matches($condition_settings);
+
 	if ( wp_seed_events_divi_current_event_type_condition_name() === $condition_name ) {
 		return wp_seed_events_divi_current_event_type_condition_matches( $condition_settings );
 	}
@@ -232,6 +235,78 @@ function wp_seed_events_divi_current_event_type_condition_matches( $settings ) {
 	return array() !== array_intersect( $selected, $current );
 }
 
+/** Status is the canonical Event Data lifecycle, never a new date calculation. */
+function wp_seed_events_divi_current_event_status_condition_name() {
+	return 'wpSeedEventsCurrentEventHasStatus';
+}
+
+function wp_seed_events_divi_current_event_status_condition_options() {
+	$options = array();
+	foreach ( array( 'upcoming', 'past', 'undated', 'cancelled_only' ) as $status ) {
+		$options[] = array(
+			'value' => $status,
+			'label' => wp_seed_events_public_event_status_label( $status ),
+		);
+	}
+	return $options;
+}
+
+/** Preserve strict loop isolation; allow the configured model / TB holder only. */
+function wp_seed_events_divi_current_event_status_condition_event_id() {
+	$current = absint( get_the_ID() );
+	$type    = $current ? get_post_type( $current ) : '';
+	if ( 'wp_seed_event' === $type ) {
+		return wp_seed_events_divi_resolve_event_id(
+			array( 'post_id' => $current, 'post_type' => $type, 'strict_post' => true )
+		);
+	}
+	$model = function_exists( 'wp_seed_events_event_template_page_id' )
+		? wp_seed_events_event_template_page_id() : 0;
+	$is_holder = ( $model && $current === $model )
+		|| in_array( $type, array( 'et_body_layout', 'et_header_layout', 'et_footer_layout' ), true );
+	if ( 0 === $current || $is_holder ) {
+		return wp_seed_events_divi_resolve_event_id();
+	}
+	return 0;
+}
+
+function wp_seed_events_divi_current_event_status_condition_matches( $settings ) {
+	$settings = is_array( $settings ) ? $settings : array();
+	$selected = wp_seed_events_divi_flatten_term_values( $settings['eventStatuses'] ?? array() );
+	$allowed = array_column( wp_seed_events_divi_current_event_status_condition_options(), 'value' );
+	$rule = $settings['displayRule'] ?? 'is';
+	if ( ! in_array( $rule, array( 'is', 'not' ), true ) || array_diff( $selected, $allowed ) ) {
+		return false;
+	}
+	$event_id = wp_seed_events_divi_current_event_status_condition_event_id();
+	if ( ! $event_id || ! $selected ) {
+		return false;
+	}
+	$event = wp_seed_events_get_event_data( $event_id );
+	$status = $event['lifecycle'] ?? '';
+	if ( ! in_array( $status, $allowed, true ) ) {
+		return false;
+	}
+	$matches = in_array( $status, $selected, true );
+	return 'not' === $rule ? ! $matches : $matches;
+}
+
+/** Current event selection, distinct from global collection Has Results. */
+function wp_seed_events_divi_current_event_dates_condition_name() {
+ return 'wpSeedEventsCurrentEventHasDates';
+}
+function wp_seed_events_divi_current_event_dates_condition_matches( $settings ) {
+ $settings=is_array($settings)?$settings:array();
+ $selection=$settings['dateSelection']??'all_upcoming';$rule=$settings['displayRule']??'is';
+ $cancelled=$settings['includeCancelled']??'off';
+ if(!in_array($selection,array('all','all_upcoming','all_past','next','first','last'),true)
+ ||!in_array($rule,array('is','not'),true)||!in_array($cancelled,array('on','off'),true))return false;
+ $id=wp_seed_events_divi_current_event_status_condition_event_id();if(!$id)return false;
+ $event=wp_seed_events_get_event_data($id);if(!$event)return false;
+ $found=wp_seed_events_public_event_select_occurrences($event,array('date_selection'=>$selection,'show_cancelled'=>'on'===$cancelled));
+ return 'not'===$rule ? !$found : (bool)$found;
+}
+
 function wp_seed_events_divi_event_results_condition_asset_version() {
 	$path = __DIR__ . '/event-results-condition/visual-builder.js';
 	$hash = is_readable( $path ) ? hash_file( 'sha256', $path ) : false;
@@ -265,6 +340,7 @@ function wp_seed_events_divi_register_event_results_condition_assets() {
 				'data_app_window'    => array(
 					'eventTypes'        => wp_seed_events_divi_event_results_condition_type_options(),
 					'currentEventTypes' => wp_seed_events_divi_current_event_type_condition_options(),
+                    'currentEventStatuses' => wp_seed_events_divi_current_event_status_condition_options(),
 				),
 			),
 		)

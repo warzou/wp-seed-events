@@ -1,0 +1,13 @@
+/* Divi's native Layout declaration emits gap variables for sub-elements.
+ * Consume those variables without choosing layout, counts, spacing or breakpoints.
+ * display/columns/alignment are emitted by Divi via styleProps.layout.render.
+ */
+.wp_seed_events_divi_event_dates .wp-seed-event-dates,
+.wp_seed_events_divi_event_dates .wp-seed-event-date,
+.wp_seed_events_divi_event_people .wp-seed-event-people__list,
+.wp_seed_events_divi_event_people .wp-seed-event-people__item,
+.wp_seed_events_divi_event_people .wp-seed-event-people__contacts,
+.wp_seed_events_divi_event_document .wp-seed-event-documents {
+ column-gap: var(--horizontal-gap, normal);
+ row-gap: var(--vertical-gap, normal);
+}

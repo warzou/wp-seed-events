@@ -135,13 +135,15 @@ const ModuleStyles = ({ elements, mode, state, noStyleTag, settings }) => (
       },
     })}
     {elements.style({ attrName: 'sectionStyle' })}
-    {elements.style({ attrName: 'titleStyle' })}
-    {elements.style({ attrName: 'listStyle' })}
-    {elements.style({ attrName: 'itemStyle' })}
+      {elements.style({ attrName: 'titleStyle' })}
+    {elements.style({ attrName: 'listStyle', styleProps: { layout: { important: true, render: { display: true }, defaultPrintedStyleAttr: { desktop: { value: { display: 'block' } } } } } })}
+    {elements.style({ attrName: 'itemStyle', styleProps: { layout: { important: true, render: { display: true }, defaultPrintedStyleAttr: { desktop: { value: { display: 'list-item' } } } } } })}
     {elements.style({ attrName: 'nameStyle' })}
     {elements.style({ attrName: 'rolesStyle' })}
     {elements.style({ attrName: 'roleStyle' })}
     {elements.style({ attrName: 'contactsStyle' })}
+    {elements.style({ attrName: 'contactListStyle', styleProps: { layout: { important: true, render: { display: true }, defaultPrintedStyleAttr: { desktop: { value: { display: 'block' } } } } } })}
+    {elements.style({ attrName: 'contactItemStyle' })}
     {elements.style({ attrName: 'emailLinkStyle' })}
     {elements.style({ attrName: 'phoneLinkStyle' })}
     {elements.style({ attrName: 'publicLinkStyle' })}
@@ -214,8 +216,8 @@ const eventPeopleModule = {
       innerContent: {
         desktop: {
           value: {
-            title: 'Contacts et intervenants',
-            show_title: 'on',
+            title: '',
+            show_title: 'off',
             heading_level: 'h2',
             role: 'all',
 			people_contract: 'composable-v3',

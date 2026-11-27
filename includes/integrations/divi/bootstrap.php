@@ -528,3 +528,18 @@ function wp_seed_events_divi_enqueue_occurrence_collection_module_assets() {
 	);
 }
 add_action( 'divi_visual_builder_assets_before_enqueue_scripts', 'wp_seed_events_divi_enqueue_occurrence_collection_module_assets' );
+
+/** Apply Divi's gap variables to the native sub-elements. */
+function wp_seed_events_divi_enqueue_sub_layout_assets() {
+	if ( ! function_exists( 'et_builder_d5_enabled' ) || ! et_builder_d5_enabled() ) {
+		return;
+	}
+
+	wp_enqueue_style(
+		'wp-seed-events-divi-sub-layout',
+		plugins_url( 'native-sub-layout.css', __FILE__ ),
+		array(),
+		wp_seed_events_divi_asset_version( 'native-sub-layout.css' )
+	);
+}
+add_action( 'wp_enqueue_scripts', 'wp_seed_events_divi_enqueue_sub_layout_assets', 20 );

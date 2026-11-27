@@ -237,7 +237,8 @@ const ModuleStyles = ({ elements, mode, state, noStyleTag, settings }) => (
     {elements.style({ attrName: 'separatorStyle' })}
     {elements.style({ attrName: 'statusStyle' })}
     {elements.style({ attrName: 'calendarLinkStyle' })}
-    {elements.style({ attrName: 'occurrenceStyle' })}
+    {elements.style({ attrName: 'occurrenceStyle', styleProps: { layout: { important: true, render: { display: true }, defaultPrintedStyleAttr: { desktop: { value: { display: 'list-item' } } } } } })}
+    {elements.style({ attrName: 'listStyle', styleProps: { layout: { important: true, render: { display: true }, defaultPrintedStyleAttr: { desktop: { value: { display: 'block' } } } } } })}
   </StyleContainer>
 );
 

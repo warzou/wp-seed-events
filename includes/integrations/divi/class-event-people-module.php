@@ -286,8 +286,12 @@ class WP_Seed_Events_Divi_Event_People_Module implements DependencyInterface {
 			),
 		);
 
-		foreach ( array( 'sectionStyle', 'titleStyle', 'listStyle', 'itemStyle', 'nameStyle', 'rolesStyle', 'roleStyle', 'contactsStyle', 'emailLinkStyle', 'phoneLinkStyle', 'publicLinkStyle', 'contactSeparatorStyle', 'nameContactSeparatorStyle' ) as $attr_name ) {
-			$styles[] = $elements->style( array( 'attrName' => $attr_name ) );
+		foreach ( array( 'sectionStyle', 'titleStyle', 'listStyle', 'itemStyle', 'nameStyle', 'rolesStyle', 'roleStyle', 'contactsStyle', 'contactListStyle', 'contactItemStyle', 'emailLinkStyle', 'phoneLinkStyle', 'publicLinkStyle', 'contactSeparatorStyle', 'nameContactSeparatorStyle' ) as $attr_name ) {
+			$style_args = array( 'attrName' => $attr_name );
+            if (in_array($attr_name, array('listStyle', 'itemStyle', 'contactListStyle'), true)) {
+                $style_args['styleProps']['layout'] = array('important'=>true,'render'=>array('display'=>true),'defaultPrintedStyleAttr'=>array('desktop'=>array('value'=>array('display'=>'itemStyle' === $attr_name ? 'list-item' : 'block'))));
+            }
+            $styles[] = $elements->style( $style_args );
 		}
 
 		Style::add(

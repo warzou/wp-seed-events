@@ -125,7 +125,7 @@ class WP_Seed_Events_Divi_Event_Visuals_Module implements DependencyInterface {
 
 		return rest_ensure_response(
 			array(
-				'html' => self::render_visuals( $event_id, $options ),
+				'html' => self::render_visuals( $event_id, $options, true ),
 			)
 		);
 	}
@@ -183,7 +183,7 @@ class WP_Seed_Events_Divi_Event_Visuals_Module implements DependencyInterface {
 	/**
 	 * Render the shared visuals section from one Event Data API result.
 	 */
-	private static function render_visuals( $event_id, $options ) {
+	private static function render_visuals( $event_id, $options, $is_preview = false ) {
 		$event_id = absint( $event_id );
 
 		if ( 0 === $event_id ) {
@@ -202,14 +202,15 @@ class WP_Seed_Events_Divi_Event_Visuals_Module implements DependencyInterface {
 		);
 		$lightbox = 'lightbox' === $click_action;
 
-		if ( $lightbox ) {
+		$native_core = ! $is_preview && $lightbox && function_exists('block_core_image_render_lightbox') && class_exists('WP_Block');
+		if ( $lightbox && ! $native_core ) {
 			self::enqueue_divi_lightbox_assets();
 			$options['click_action'] = 'original';
 		}
 
 		$html = (string) wp_seed_events_render_public_event_visuals_section( $event, $options );
 
-		return $lightbox ? self::apply_divi_lightbox( $html ) : $html;
+		return $lightbox && ! $native_core ? self::apply_divi_lightbox( $html ) : $html;
 	}
 
 	/**

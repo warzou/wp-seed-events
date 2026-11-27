@@ -534,8 +534,18 @@ class WP_Seed_Events_Divi_Event_Dates_Module implements DependencyInterface {
 			),
 		);
 
-		foreach ( array( 'dateStyle', 'timeStyle', 'separatorStyle', 'statusStyle', 'calendarLinkStyle', 'occurrenceStyle' ) as $attr_name ) {
-			$styles[] = $elements->style( array( 'attrName' => $attr_name ) );
+		foreach ( array( 'dateStyle', 'timeStyle', 'separatorStyle', 'statusStyle', 'calendarLinkStyle', 'occurrenceStyle', 'listStyle' ) as $attr_name ) {
+			$style_args = array( 'attrName' => $attr_name );
+			if ( in_array( $attr_name, array( 'listStyle', 'occurrenceStyle' ), true ) ) {
+				$style_args['styleProps']['layout'] = array(
+					'important' => true,
+					'render' => array( 'display' => true ),
+					'defaultPrintedStyleAttr' => array(
+						'desktop' => array( 'value' => array( 'display' => 'listStyle' === $attr_name ? 'block' : 'list-item' ) ),
+					),
+				);
+			}
+			$styles[] = $elements->style( $style_args );
 		}
 
 		Style::add(

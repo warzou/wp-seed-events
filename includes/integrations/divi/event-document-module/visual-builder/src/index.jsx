@@ -18,6 +18,7 @@ const options = (attrs) => {
   const value = values(attrs);
   const currentLinkText = linkTextValue(attrs);
   return {
+    show_format: typeof value.show_format === 'string' ? value.show_format : 'off',
     show_document: typeof value.show_document === 'string' ? value.show_document : 'on',
     link_text: typeof currentLinkText === 'string'
       ? currentLinkText
@@ -28,6 +29,7 @@ const options = (attrs) => {
 };
 const ModuleStyles = ({ elements, mode, state, noStyleTag, settings }) => <StyleContainer mode={mode} state={state} noStyleTag={noStyleTag}>
   {elements.style({ attrName: 'module', styleProps: { disabledOn: { disabledModuleVisibility: settings?.disabledModuleVisibility } } })}
+  {elements.style({ attrName: 'documentsStyle', styleProps: { layout: { important: true, render: { display: true }, defaultPrintedStyleAttr: { desktop: { value: { display: 'block' } } } } } })}{elements.style({ attrName: 'documentStyle' })}
   {elements.style({ attrName: 'linkStyle' })}{elements.style({ attrName: 'nameStyle' })}
 </StyleContainer>;
 const ModuleScriptData = ({ elements }) => <>{elements.scriptData({ attrName: 'module' })}</>;
