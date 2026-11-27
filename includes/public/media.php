@@ -6,6 +6,7 @@
  */
 
 defined( 'ABSPATH' ) || exit;
+require_once __DIR__ . '/documents.php';
 
 if ( ! defined( 'WP_SEED_EVENTS_DOCUMENT_DISPLAY_NAME_META_KEY' ) ) {
 	define( 'WP_SEED_EVENTS_DOCUMENT_DISPLAY_NAME_META_KEY', '_wp_seed_event_document_display_name' );
@@ -45,6 +46,7 @@ function wp_seed_events_empty_event_media() {
 		'communication_visuals' => array(),
 		'other_visuals'         => array(),
 		'event_document'        => null,
+		'event_documents'       => array(),
 	);
 }
 
@@ -106,6 +108,7 @@ function wp_seed_events_get_media_object( $attachment_id, $expected_mime = '' ) 
 		'filename'  => $filename,
 		'width'     => $width,
 		'height'    => $height,
+		'availability' => wp_seed_events_media_availability( $attachment_id, (string) $url ),
 	);
 }
 
@@ -157,15 +160,8 @@ function wp_seed_events_get_event_media( $event_id ) {
 	}
 
 	$communication_visuals = wp_seed_events_normalize_communication_visuals( $featured_image, $illustrations );
-	$event_document        = wp_seed_events_get_media_object(
-		get_post_meta( $event_id, '_wp_seed_event_flyer_pdf_id', true ),
-		'application/pdf'
-	);
-
-	if ( is_array( $event_document ) ) {
-		$event_document['display_name'] = wp_seed_events_event_document_display_name( $event_id, $event_document );
-		$event_document['display_name_explicit'] = wp_seed_events_event_document_explicit_display_name( $event_id );
-	}
+	$event_documents = wp_seed_events_get_event_documents( $event_id );
+	$event_document = $event_documents[0] ?? null;
 
 	return array(
 		'featured_image'        => $featured_image,
@@ -173,5 +169,28 @@ function wp_seed_events_get_event_media( $event_id ) {
 		'communication_visuals' => $communication_visuals,
 		'other_visuals'         => array_slice( $communication_visuals, 1 ),
 		'event_document'        => $event_document,
+		'event_documents'       => $event_documents,
 	);
+}
+
+/** Check local media without probing remote storage on each render. */
+function wp_seed_events_media_availability( $attachment_id, $url ) {
+	if ( ! function_exists( 'get_attached_file' ) ) {
+		return 'unknown';
+	}
+
+	$path = get_attached_file( $attachment_id );
+	if ( ! is_string( $path ) || '' === $path || preg_match( '~^[a-z][a-z0-9+.-]*://~i', $path ) ) {
+		return 'unknown';
+	}
+
+	if ( function_exists( 'wp_get_upload_dir' ) ) {
+		$uploads = wp_get_upload_dir();
+		$base    = $uploads['baseurl'] ?? '';
+		if ( '' !== $base && ! str_starts_with( $url, rtrim( $base, '/' ) . '/' ) ) {
+			return 'remote';
+		}
+	}
+
+	return is_file( $path ) && is_readable( $path ) ? 'available' : 'missing';
 }

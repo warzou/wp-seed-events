@@ -7,6 +7,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/document-renderer.php';
+
 function wp_seed_events_public_event_data( $post_id ) {
 	return wp_seed_events_get_event_data( $post_id );
 }
@@ -211,17 +213,6 @@ function wp_seed_events_public_visuals_click_action_option( $value, $legacy = ar
 	return wp_seed_events_public_boolean_option( $legacy['link_original'] ?? false, false ) ? 'original' : 'none';
 }
 
-function wp_seed_events_public_document_name_display_option( $value ) {
-	$value = is_scalar( $value ) ? sanitize_key( (string) $value ) : '';
-
-	return in_array( $value, array( 'text', 'name', 'text_name' ), true ) ? $value : 'text_name';
-}
-
-function wp_seed_events_public_document_name_position_option( $value ) {
-	return 'next_line' === sanitize_key( is_scalar( $value ) ? (string) $value : '' ) ? 'next_line' : 'inline';
-}
-
-/** A registered thumbnail may be hard-cropped; use full when its ratio differs. */
 function wp_seed_events_public_visuals_uncropped_size( $attachment_id, $size ) {
 	if ( ! function_exists( 'wp_get_attachment_image_src' ) || 'full' === $size ) {
 		return $size;
@@ -267,8 +258,11 @@ function wp_seed_events_public_people_role_option( $value ) {
 		return $aliases[ $value ];
 	}
 
-	$value = sanitize_key( $value );
-	return '' === $value ? 'all' : $value;
+	if ( '' === $value ) {
+		return 'all';
+	}
+
+	return sanitize_key( $value ) === $value ? $value : ':';
 }
 
 function wp_seed_events_public_people_roles_option( $value ) {
@@ -457,11 +451,11 @@ function wp_seed_events_with_public_event_context( $post_id, $callback ) {
 	$previous_event_id              = $wp_seed_events_public_event_id ?? 0;
 	$wp_seed_events_public_event_id = absint( $post_id );
 
-	$output = (string) call_user_func( $callback );
-
-	$wp_seed_events_public_event_id = $previous_event_id;
-
-	return $output;
+	try {
+		return (string) call_user_func( $callback );
+	} finally {
+		$wp_seed_events_public_event_id = $previous_event_id;
+	}
 }
 
 function wp_seed_events_render_public_event_card( $post_id ) {
@@ -862,7 +856,7 @@ function wp_seed_events_event_visuals_shortcode( $atts ) {
 
 function wp_seed_events_event_document_shortcode( $atts ) {
 	$atts = shortcode_atts(
-		array( 'id' => 0, 'show_document' => true, 'link_text' => 'Télécharger le document', 'name_display' => 'text_name', 'name_position' => 'inline' ),
+		array( 'id' => 0, 'show_document' => true, 'show_format' => false, 'link_text' => 'Télécharger le document', 'name_display' => 'text_name', 'name_position' => 'inline' ),
 		is_array( $atts ) ? $atts : array(),
 		'wp_seed_event_document'
 	);
@@ -1015,6 +1009,65 @@ function wp_seed_events_public_date_separator_character_option( $value ) {
 	return function_exists( 'mb_substr' ) ? mb_substr( $value, 0, 8 ) : substr( $value, 0, 8 );
 }
 
+/** Select canonical dated occurrences; no clock calculation belongs to adapters. */
+function wp_seed_events_public_event_select_occurrences( $event, $options = array() ) {
+	if ( ! is_array( $event ) || ! is_array( $event['occurrences'] ?? null ) ) {
+		return array();
+	}
+
+	$options = is_array( $options ) ? $options : array();
+	$mode    = wp_seed_events_public_date_mode_option( $options['mode'] ?? 'all' );
+	$scope   = wp_seed_events_public_date_scope_option( $options['scope'] ?? 'all' );
+	$choice  = $options['date_selection'] ?? '';
+	$scopes  = array( 'all_upcoming' => 'upcoming', 'all_past' => 'past', 'all' => 'all' );
+
+	if ( in_array( $choice, array( 'next', 'first', 'last' ), true ) ) {
+		$mode  = $choice;
+		$scope = 'all';
+	} elseif ( is_string( $choice ) && isset( $scopes[ $choice ] ) ) {
+		$mode  = 'all';
+		$scope = $scopes[ $choice ];
+	}
+
+	$options['mode']           = $mode;
+	$options['scope']          = 'next' === $mode ? 'upcoming' : $scope;
+	$options['show_cancelled'] = 'next' !== $mode
+		&& wp_seed_events_public_boolean_option( $options['show_cancelled'] ?? true, true );
+
+	$occurrences = array_values(
+		array_filter(
+			$event['occurrences'],
+			function ( $occurrence ) use ( $options ) {
+				if ( ! is_array( $occurrence ) || ! wp_seed_events_public_event_occurrence_has_valid_date( $occurrence ) ) {
+					return false;
+				}
+
+				if ( 'next' === $options['mode'] && empty( $occurrence['is_active'] ) ) {
+					return false;
+				}
+
+				if ( ! empty( $occurrence['is_cancelled'] ) && ! $options['show_cancelled'] ) {
+					return false;
+				}
+
+				if ( 'upcoming' === $options['scope'] ) {
+					return ! empty( $occurrence['is_date_future'] );
+				}
+
+				if ( 'past' === $options['scope'] ) {
+					return ! empty( $occurrence['is_date_past'] );
+				}
+
+				return true;
+			}
+		)
+	);
+
+	if ('next' === $mode || 'first' === $mode) return array_slice($occurrences,0,1);
+	if ('last' === $mode) return array_slice($occurrences,-1);
+	return $occurrences;
+}
+
 function wp_seed_events_render_public_event_dates_section( $event, $options = array() ) {
 	if ( ! is_array( $event ) ) {
 		$event = wp_seed_events_public_event_data( absint( $event ) );
@@ -1119,43 +1172,9 @@ function wp_seed_events_render_public_event_dates_section( $event, $options = ar
 	$options['mode']  = $mode;
 	$options['scope'] = $scope;
 
-	$occurrences = array_values(
-		array_filter(
-			$event['occurrences'],
-			function ( $occurrence ) use ( $options ) {
-				if ( ! is_array( $occurrence ) || ! wp_seed_events_public_event_occurrence_has_valid_date( $occurrence ) ) {
-					return false;
-				}
-
-				if ( 'next' === $options['mode'] && empty( $occurrence['is_active'] ) ) {
-					return false;
-				}
-
-				if ( ! empty( $occurrence['is_cancelled'] ) && ! $options['show_cancelled'] ) {
-					return false;
-				}
-
-				if ( 'upcoming' === $options['scope'] ) {
-					return ! empty( $occurrence['is_date_future'] );
-				}
-
-				if ( 'past' === $options['scope'] ) {
-					return ! empty( $occurrence['is_date_past'] );
-				}
-
-				return true;
-			}
-		)
-	);
-
+	$occurrences = wp_seed_events_public_event_select_occurrences( $event, $options );
 	if ( array() === $occurrences ) {
 		return '';
-	}
-
-	if ( 'next' === $mode || 'first' === $mode ) {
-		$occurrences = array( reset( $occurrences ) );
-	} elseif ( 'last' === $mode ) {
-		$occurrences = array( end( $occurrences ) );
 	}
 
 	$all_dates_link = (
@@ -1314,18 +1333,6 @@ function wp_seed_events_public_event_visual_media_is_valid( $media ) {
 	return $attachment_id > 0 && '' !== $url && 0 === strpos( $mime_type, 'image/' );
 }
 
-function wp_seed_events_public_event_document_media_is_valid( $media ) {
-	if ( ! is_array( $media ) ) {
-		return false;
-	}
-
-	$attachment_id = isset( $media['id'] ) ? absint( $media['id'] ) : 0;
-	$url           = isset( $media['url'] ) && is_scalar( $media['url'] ) ? trim( (string) $media['url'] ) : '';
-	$mime_type     = isset( $media['mime_type'] ) && is_scalar( $media['mime_type'] ) ? strtolower( trim( (string) $media['mime_type'] ) ) : '';
-
-	return $attachment_id > 0 && '' !== $url && 'application/pdf' === $mime_type;
-}
-
 function wp_seed_events_public_event_visuals_projection( $event ) {
 	$visuals = array();
 	$seen    = array();
@@ -1450,10 +1457,28 @@ function wp_seed_events_render_public_event_visuals_section( $event, $options = 
 	$rendered_items = array();
 
 	$gallery_id = 'wp-seed-event-' . absint( $event['id'] ?? 0 ) . '-visuals';
+	if ( function_exists( 'wp_enqueue_script' ) ) {
+		wp_enqueue_script(
+			'wp-seed-events-media-availability',
+			plugins_url( 'media-availability.js', __FILE__ ),
+			array(),
+			substr( hash_file( 'sha256', __DIR__ . '/media-availability.js' ), 0, 12 ),
+			true
+		);
+	}
 
 	foreach ( $items as $item ) {
 		$media         = $item['media'];
 		$attachment_id = absint( $media['id'] );
+		if ( 'missing' === ( $media['availability'] ?? '' ) ) {
+			$label = sanitize_text_field( (string) ( ( $media['alt'] ?? '' ) ?: ( ( $media['title'] ?? '' ) ?: ( $media['filename'] ?? '' ) ) ) );
+			$rendered_items[] = '<li class="wp-seed-event-visuals__item wp-seed-event-visuals__item--unavailable">'
+				. '<p role="status" class="wp-seed-event-media-unavailable">Visuel temporairement indisponible'
+				. ( '' === $label ? '.' : ' : ' . esc_html( $label ) )
+				. '</p></li>';
+			continue;
+		}
+
 		$alt            = isset( $media['alt'] ) && is_scalar( $media['alt'] ) ? (string) $media['alt'] : '';
 		$image          = wp_get_attachment_image(
 			$attachment_id,
@@ -1546,65 +1571,6 @@ function wp_seed_events_render_public_event_visuals_section( $event, $options = 
 	$html .= '</section>';
 
 	return $html;
-}
-
-function wp_seed_events_render_public_event_document_section( $event, $options = array() ) {
-	if ( ! is_array( $event ) ) {
-		return '';
-	}
-
-	$options = wp_parse_args(
-		is_array( $options ) ? $options : array(),
-		array(
-			'show_document' => true,
-			'link_text'     => 'Télécharger le document',
-			'name_display'  => 'text_name',
-			'name_position' => 'inline',
-		)
-	);
-
-	$document = $event['event_document'] ?? null;
-
-	if (
-		! wp_seed_events_public_boolean_option( $options['show_document'], true )
-		|| ! wp_seed_events_public_event_document_media_is_valid( $document )
-	) {
-		return '';
-	}
-
-	$url = esc_url( (string) ( $document['url'] ?? '' ) );
-
-	if ( '' === $url ) {
-		return '';
-	}
-
-	$link_text = sanitize_text_field( is_scalar( $options['link_text'] ) ? (string) $options['link_text'] : '' );
-	$name      = sanitize_text_field( (string) ( $document['display_name'] ?? '' ) );
-	$display   = wp_seed_events_public_document_name_display_option( $options['name_display'] );
-	$position  = wp_seed_events_public_document_name_position_option( $options['name_position'] );
-	$parts     = array();
-
-	if ( in_array( $display, array( 'text', 'text_name' ), true ) && '' !== $link_text ) {
-		$parts[] = '<span class="wp-seed-event-document__link-text">' . esc_html( $link_text ) . '</span>';
-	}
-
-	if ( in_array( $display, array( 'name', 'text_name' ), true ) && '' !== $name ) {
-		$parts[] = '<span class="wp-seed-event-document__name">' . esc_html( $name ) . '</span>';
-	}
-
-	if ( array() === $parts ) {
-		return '';
-	}
-
-	$separator = 'text_name' === $display && 'inline' === $position && 2 === count( $parts )
-		? '<span class="wp-seed-event-document__separator" aria-hidden="true"> — </span>'
-		: '';
-	$content   = 2 === count( $parts ) ? $parts[0] . $separator . $parts[1] : $parts[0];
-	$classes   = 'wp-seed-event-document is-name-' . $position;
-
-	return '<section class="wp-seed-event-section wp-seed-event-section--document ' . esc_attr( $classes ) . '" aria-label="Document associé">'
-		. '<a class="wp-seed-event-document__link" href="' . $url . '">' . $content . '</a>'
-		. '</section>';
 }
 
 function wp_seed_events_public_event_occurrence_has_valid_date( $occurrence ) {
@@ -1830,7 +1796,6 @@ function wp_seed_events_render_public_event_people_section( $event, $options = a
 		)
 	);
 
-	$known_roles = array( 'organizer', 'speaker', 'contact' );
 	$title       = wp_seed_events_public_event_person_text( $options['title'] );
 	$role_source = array_key_exists( 'roles', $options ) && array() !== $options['roles'] ? $options['roles'] : $options['role'];
 	$role_filters = wp_seed_events_public_people_roles_option( $role_source );
@@ -1900,7 +1865,7 @@ function wp_seed_events_render_public_event_people_section( $event, $options = a
 			$role_key = is_scalar( $role_key ) ? wp_seed_events_public_people_role_option( $role_key ) : '';
 			$role_key = 'all' === $role_key ? '' : $role_key;
 
-			if ( in_array( $role_key, $known_roles, true ) && ! in_array( $role_key, $role_keys, true ) ) {
+			if ( '' !== $role_key && ':' !== $role_key && ! in_array( $role_key, $role_keys, true ) ) {
 				$role_keys[] = $role_key;
 			}
 		}

@@ -110,6 +110,8 @@ function wp_seed_events_dynamic_data_fields() {
 			'type'        => 'text',
 			'description' => 'Informations pratiques propres a l\'evenement.',
 		),
+		'event_documents' => array('key'=>'event_documents','label'=>'Documents associés','type'=>'text','description'=>'Liste HTML des documents associés.'),
+		'event_documents_count' => array('key'=>'event_documents_count','label'=>'Nombre de documents','type'=>'text','description'=>'Nombre de documents canoniques associés.'),
 		'event_document_filename' => array(
 			'key'         => 'event_document_filename',
 			'label'       => 'Nom du fichier',
@@ -138,7 +140,7 @@ function wp_seed_events_dynamic_data_fields() {
 			'key'         => 'event_document_url',
 			'label'       => 'URL du document',
 			'type'        => 'url',
-			'description' => 'URL publique du document PDF complementaire.',
+			'description' => 'URL du premier document associé disponible.',
 		),
 		'calendar_all_occurrences_url' => array(
 			'key'         => 'calendar_all_occurrences_url',
@@ -171,6 +173,8 @@ function wp_seed_events_dynamic_data_fields() {
 		'excerpt'                        => 'multiline_text',
 		'description_excerpt'            => 'plain_text',
 		'practical_info'                 => 'multiline_text',
+		'event_documents'                => 'rich_html',
+		'event_documents_count'          => 'plain_text',
 		'event_document_filename'        => 'plain_text',
 		'event_document_display_name'    => 'plain_text',
 		'url'                            => 'url',
@@ -245,6 +249,11 @@ function wp_seed_events_dynamic_data_invalidate_description_meta_cache( $meta_id
 		in_array(
 			(string) $meta_key,
 			array(
+				'_wp_seed_event_documents',
+				'_wp_seed_event_flyer_pdf_id',
+				'_wp_seed_event_document_display_name',
+				'_wp_seed_event_illustration_ids',
+				'_thumbnail_id',
 				WP_SEED_EVENTS_SHORT_DESCRIPTION_META_KEY,
 				WP_SEED_EVENTS_PROGRAMMING_STATUS_META_KEY,
 				WP_SEED_EVENTS_PROGRAMMING_TEXT_META_KEY,
@@ -312,6 +321,7 @@ function wp_seed_events_dynamic_data_image_value( $value ) {
 		return array();
 	}
 
+	if ('missing' === ($value['availability'] ?? '')) return null;
 	$attachment_id = absint( $value['id'] ?? 0 );
 	$mime_type     = strtolower( trim( (string) ( $value['mime_type'] ?? '' ) ) );
 	$url           = wp_seed_events_sanitize_public_http_url( $value['url'] ?? '' );
@@ -419,6 +429,10 @@ function wp_seed_events_dynamic_data_get_value( $field, $event_id = 0, $context 
 			return wp_seed_events_trim_multiline_words( wp_seed_events_description_content_to_text( $event['description'] ?? '' ), 28 );
 		case 'practical_info':
 			return wp_seed_events_dynamic_data_multiline_text( $event['practical_info'] ?? '' );
+		case 'event_documents':
+			return wp_seed_events_render_public_event_document_section($event);
+		case 'event_documents_count':
+			return (string) count($event['event_documents'] ?? (is_array($event['event_document']??null)?array($event['event_document']):array()));
 		case 'event_document_filename':
 			return trim( wp_strip_all_tags( (string) ( $event['event_document_filename'] ?? '' ) ) );
 		case 'event_document_display_name':

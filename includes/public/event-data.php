@@ -102,7 +102,14 @@ function wp_seed_events_get_event_data( $event_id ) {
 			array_column( $media['communication_visuals'], 'id' )
 		)
 	);
-	$flyer_pdf_id       = absint( $media['event_document']['id'] ?? 0 );
+	$documents = $media['event_documents'] ?? ( is_array( $media['event_document'] ?? null ) ? array( $media['event_document'] ) : array() );
+	$flyer_pdf_id = 0;
+	foreach ( $documents as $document ) {
+		if ( 'application/pdf' === ( $document['mime_type'] ?? '' ) ) {
+			$flyer_pdf_id = absint( $document['id'] );
+			break;
+		}
+	}
 	$description        = trim( (string) $post->post_content );
 	$short_description  = (string) get_post_meta( $event_id, WP_SEED_EVENTS_SHORT_DESCRIPTION_META_KEY, true );
 	$short_description_effective = wp_seed_events_resolve_short_description( $description, $short_description );
@@ -120,7 +127,8 @@ function wp_seed_events_get_event_data( $event_id ) {
 		: '';
 	$event_document_url = (
 		is_array( $media['event_document'] )
-		&& 'application/pdf' === strtolower( trim( (string) ( $media['event_document']['mime_type'] ?? '' ) ) )
+		&& 'missing' !== ($media['event_document']['availability'] ?? '')
+		&& in_array( (string) ( $media['event_document']['mime_type'] ?? '' ), wp_seed_events_document_mime_types(), true )
 	)
 		? wp_seed_events_sanitize_public_http_url( $media['event_document']['url'] ?? '' )
 		: '';
@@ -181,6 +189,7 @@ function wp_seed_events_get_event_data( $event_id ) {
 		'communication_visuals' => $media['communication_visuals'],
 		'other_visuals'         => $media['other_visuals'],
 		'event_document'        => $media['event_document'],
+		'event_documents'       => $documents,
 
 		// Legacy media ID aliases are derived from the normalized media objects.
 		'primary_image_id'      => $primary_image_id,

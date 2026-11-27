@@ -1668,7 +1668,7 @@ function wp_seed_events_render_media_before_description( $post ) {
 	</div>
 	<div class="postbox" id="wp_seed_events_document">
 		<div class="postbox-header">
-			<h2 class="hndle">Document complémentaire</h2>
+			<h2 class="hndle">Documents complémentaires</h2>
 			<div class="handle-actions hide-if-no-js">
 				<button type="button" class="handlediv" aria-expanded="true">
 					<span class="screen-reader-text">Afficher ou masquer le document complémentaire</span>
@@ -1677,7 +1677,7 @@ function wp_seed_events_render_media_before_description( $post ) {
 			</div>
 		</div>
 		<div class="inside">
-			<?php wp_seed_events_render_media_document_panel( $event_media ); ?>
+			<?php wp_seed_events_render_media_document_panel( $event_media, $post->ID ); ?>
 		</div>
 	</div>
 	<?php
@@ -4587,7 +4587,12 @@ function wp_seed_events_render_media_meta_box( $post, $event_media = null ) {
 	<?php
 }
 
-function wp_seed_events_render_media_document_panel( $event_media ) {
+function wp_seed_events_render_media_document_panel( $event_media, $event_id = 0 ) {
+	$event_id = absint( $event_id ) ?: absint( $GLOBALS['post']->ID ?? 0 );
+	if ( $event_id && 'wp_seed_event' === get_post_type( $event_id ) ) {
+		wp_seed_events_render_document_collection_admin( $event_id );
+		return;
+	}
 	$document_display_name = is_array( $event_media['event_document'] ?? null )
 		? sanitize_text_field( (string) ( $event_media['event_document']['display_name_explicit'] ?? '' ) )
 		: '';
@@ -6218,6 +6223,7 @@ JS
 }
 
 function wp_seed_events_save_media( $post_id ) {
+	wp_seed_events_save_document_collection( $post_id );
 	if ( ! isset( $_POST['wp_seed_events_media_nonce'] ) ) {
 		return;
 	}
@@ -6247,7 +6253,7 @@ function wp_seed_events_save_media( $post_id ) {
 	}
 
 	$visuals_changed  = isset( $_POST['wp_seed_event_visuals_changed'] ) ? sanitize_text_field( wp_unslash( $_POST['wp_seed_event_visuals_changed'] ) ) : '';
-	$document_changed = isset( $_POST['wp_seed_event_document_changed'] ) ? sanitize_text_field( wp_unslash( $_POST['wp_seed_event_document_changed'] ) ) : '';
+	$document_changed = ! isset( $_POST['wp_seed_event_documents_changed'] ) && isset( $_POST['wp_seed_event_document_changed'] ) ? sanitize_text_field( wp_unslash( $_POST['wp_seed_event_document_changed'] ) ) : '';
 
 	if ( '1' === $document_changed && isset( $_POST['wp_seed_event_media'] ) && is_array( $_POST['wp_seed_event_media'] ) ) {
 		$raw_media = wp_unslash( $_POST['wp_seed_event_media'] );
