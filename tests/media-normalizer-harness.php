@@ -121,6 +121,10 @@ function delete_post_thumbnail( $post_id ) {
 	$GLOBALS['wp_seed_events_media_write_calls'][] = array( 'delete_post_thumbnail', $post_id );
 }
 
+function wp_seed_events_get_programming_data( $event_id ) {
+	return array( 'status' => 'scheduled', 'text' => '', 'visible_until' => '' );
+}
+
 function wp_seed_events_get_event_occurrences( $event_id, $args = array() ) {
 	return array();
 }

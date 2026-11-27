@@ -36,7 +36,8 @@ assert.ok(!eventSaveSource.includes('wp_delete_post'));
 assert.ok(!eventSaveSource.includes('wp_seed_delete_place_id'));
 assert.ok(placesAdminSource.includes("'delete' === $admin_action"), 'Global deletion must remain on All Places.');
 assert.ok(source.includes("panelField(panel,'link_visible').prop('checked','1'===$(this).attr('data-wp-seed-place-link-visible'))"));
-assert.ok(source.includes("panelField(panel,'details').val($(this).attr('data-wp-seed-place-details')||'')"));
+assert.ok(source.includes("panelField(panel,'details').val(data.details||'')"));
+assert.ok(source.includes("data-wp-seed-place-details=") && source.includes("panelField(panel,'details').val(data.details)"));
 assert.ok(source.includes("get_post_meta( $place->ID, '_wp_seed_place_details', true )"));
 
 console.log('Admin place single autocomplete and deletion-boundary contract: 29 assertions PASS');

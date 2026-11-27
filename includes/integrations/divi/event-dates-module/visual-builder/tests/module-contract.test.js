@@ -273,7 +273,7 @@ assert.ok(source.includes('[postId, loopPostId, loopContextKey, optionsKey]'));
   'calendarLinkStyle',
   'occurrenceStyle',
 ].forEach((attrName) => {
-  assert.ok(source.includes("elements.style({ attrName: '" + attrName + "' })"), 'React style pipeline omits ' + attrName);
+  assert.ok(source.includes("elements.style({ attrName: '" + attrName + "'"), 'React style pipeline omits ' + attrName);
   assert.ok(phpModule.includes("'" + attrName + "'"), 'PHP style pipeline omits ' + attrName);
 });
 assert.ok(!source.includes("elements.style({ attrName: 'titleStyle' })"));

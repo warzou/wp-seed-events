@@ -21,11 +21,12 @@ modules.forEach(([directory, name, phpFile]) => {
   );
 
   assert.strictEqual(metadata.name, name);
-  assert.deepStrictEqual(
-    metadata.attributes.module.settings.decoration.layout,
-    {},
-    `${name} must opt into Divi 5 native Layout decoration`,
-  );
+  const host = name === 'wp-seed-events/event-visuals' ? 'eventListStyle' : 'module';
+  const layout = metadata.attributes[host].settings.decoration.layout;
+  assert.ok(layout && typeof layout === 'object', `Native Layout control missing: ${name}`);
+  if (host !== 'module') {
+    assert.ok(react.includes(`attrName: '${host}'`) && php.includes(`'${host}'`), `Visuals must render layout on its named list: ${name}`);
+  }
   assert.strictEqual(
     metadata.attributes.module.default?.decoration?.layout,
     undefined,

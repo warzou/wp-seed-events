@@ -173,6 +173,12 @@ namespace {
 		return $labels[ (string) $value ] ?? '';
 	}
 
+	function wp_seed_events_programming_status_label( $value ) { return 'to_schedule' === $value ? 'À programmer' : ''; }
+	function wp_seed_events_public_boolean_option( $value, $default = true ) { return is_bool( $value ) ? $value : $default; }
+	function wp_kses_post( $value ) { return strip_tags( $value, '<p><em><strong><div><span>' ); }
+	function apply_filters( $hook, $value ) { return $value; }
+	require dirname( __DIR__ ) . '/includes/public/descriptions.php';
+	require dirname( __DIR__ ) . '/includes/public/document-renderer.php';
 	require dirname( __DIR__ ) . '/includes/public/data-registry.php';
 	require dirname( __DIR__ ) . '/includes/integrations/divi/bootstrap.php';
 
@@ -300,7 +306,7 @@ namespace {
 			'display_time' => 'Heure affichée', 'place' => 'Lieu',
 			'place_address' => 'Adresse du lieu', 'description' => 'Description complète',
 			'excerpt' => 'Description courte effective', 'practical_info' => 'Informations pratiques',
-			'event_document_filename' => 'Nom du document',
+			'event_document_filename' => 'Nom du fichier', 'event_documents' => 'Documents associés', 'event_documents_count' => 'Nombre de documents',
 			'url' => 'URL de l’événement', 'place_url' => 'URL du lieu',
 			'event_document_url' => 'URL du document',
 			'communication_visual' => 'Visuel de communication',
@@ -312,8 +318,8 @@ namespace {
 			$name    = 'wp_seed_events_' . $field;
 			$options = $sources[ $name ]->register_option_callback( array(), 914, 'content' );
 			d1_divi_assert( isset( $options[ $name ] ), 'missing option: ' . $name );
-			d1_divi_assert( 'WP Seed Events — ' . esc_html( $label ) === $options[ $name ]['label'], 'wrong label: ' . $name . ' got ' . $options[ $name ]['label'] . ' expected ' . 'WP Seed Events — ' . esc_html( $label ) );
-			d1_divi_assert( 'WP Seed Events' === $options[ $name ]['group'], 'wrong group: ' . $name );
+			d1_divi_assert( 'WPSEvents — Page — ' . esc_html( $label ) === $options[ $name ]['label'], 'wrong label: ' . $name . ' got ' . $options[ $name ]['label'] . ' expected ' . 'WPSEvents — Page — ' . esc_html( $label ) );
+			d1_divi_assert( 'WPSEvents — Page événement' === $options[ $name ]['group'], 'wrong group: ' . $name );
 			$expected_type = in_array( $field, $url_fields, true )
 				? 'url'
 				: ( in_array( $field, $image_fields, true ) ? 'image' : 'text' );
@@ -377,8 +383,8 @@ namespace {
 
 		d1_divi_assert( isset( $options[ $name ], $options[ $loop_name ] ), 'historical or loop image option missing' );
 		d1_divi_assert( 'image' === $options[ $loop_name ]['type'], 'loop image option type differs' );
-		d1_divi_assert( 'WP Seed Events — Boucle' === $options[ $loop_name ]['group'], 'loop image option group differs' );
-		d1_divi_assert( $options[ $name ]['label'] === $options[ $loop_name ]['label'], 'loop image label differs' );
+		d1_divi_assert( 'WPSEvents' === $options[ $loop_name ]['group'], 'loop image option group differs' );
+		d1_divi_assert( 'WPSEvents — Visuel de communication' === $options[ $loop_name ]['label'], 'loop image label differs' );
 	} );
 
 	d1_divi_case( 'loop communication visual resolves distinct items without leaking', function () use ( $sources ) {

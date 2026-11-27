@@ -199,6 +199,10 @@ function get_permalink( $post_id = 0 ) {
 	return 'https://example.test/events/event-' . absint( $post_id ) . '/';
 }
 
+function wp_seed_events_get_programming_data( $event_id ) {
+	return array( 'status' => 'scheduled', 'text' => '', 'visible_until' => '' );
+}
+
 function wp_seed_events_get_event_occurrences( $event_id, $args = array() ) {
 	unset( $event_id, $args );
 

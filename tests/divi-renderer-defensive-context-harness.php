@@ -69,7 +69,7 @@ namespace {
 	define( 'ABSPATH', __DIR__ . '/' );
 
 	$GLOBALS['defensive_cases']      = 0;
-	$GLOBALS['defensive_post_types'] = array( 10 => 'wp_seed_event', 11 => 'wp_seed_event', 12 => 'wp_seed_event', 13 => 'wp_seed_event', 20 => 'page' );
+	$GLOBALS['defensive_post_types'] = array( 10 => 'wp_seed_event', 11 => 'wp_seed_event', 12 => 'wp_seed_event', 13 => 'wp_seed_event', 20 => 'page', 30 => 'et_body_layout' );
 	$GLOBALS['defensive_queried_id'] = 0;
 	$GLOBALS['defensive_current_id'] = 0;
 
@@ -226,6 +226,11 @@ namespace {
 			),
 			11 => array(
 				'id'                   => 11,
+				'event_documents'      => array(
+					array( 'id' => 501, 'url' => 'https://example.test/manual.pdf', 'mime_type' => 'application/pdf', 'display_name' => 'Manual' ),
+					array( 'id' => 502, 'url' => 'https://example.test/program.pdf', 'mime_type' => 'application/pdf', 'display_name' => 'Programme' ),
+					array( 'id' => 503, 'url' => 'https://example.test/info.pdf', 'mime_type' => 'application/pdf', 'display_name' => 'Information' ),
+				),
 				'communication_visual' => array( 'id' => 201 ),
 				'other_visuals'        => array( array( 'id' => 202 ), array( 'id' => 203 ) ),
 			),
@@ -269,6 +274,12 @@ namespace {
 		return '<section data-kind="people" data-event="' . (int) $event['id'] . '"></section>';
 	}
 
+	function esc_html( $value ) { return htmlspecialchars( (string) $value, ENT_QUOTES, 'UTF-8' ); }
+	function esc_attr( $value ) { return esc_html( $value ); }
+	function esc_url( $value ) { return esc_html( $value ); }
+
+	require dirname( __DIR__ ) . '/includes/public/document-renderer.php';
+	require dirname( __DIR__ ) . '/includes/integrations/divi/class-event-document-module.php';
 	require dirname( __DIR__ ) . '/includes/integrations/divi/context.php';
 	require dirname( __DIR__ ) . '/includes/integrations/divi/module-contracts.php';
 	require dirname( __DIR__ ) . '/includes/integrations/divi/class-event-dates-module.php';
@@ -741,6 +752,19 @@ namespace {
 	defensive_case( 'dates Visual Builder preview stays empty without a public occurrence context', function () {
 		$result = WP_Seed_Events_Divi_Event_Dates_Module::rest_preview( new WP_REST_Request( array( 'post_id' => 20, 'loop_id' => 13 ) ) );
 		defensive_assert( '' === $result['html'], 'Dates preview rendered an event without public occurrence data.' );
+	} );
+	defensive_case( 'Theme Builder holder resolves documents for the current event', function () {
+		$GLOBALS['defensive_queried_id'] = 11;
+		$GLOBALS['defensive_current_id'] = 30;
+		try {
+			$result = defensive_render( WP_Seed_Events_Divi_Event_Document_Module::class, array( 'id' => 'documents' ) );
+			defensive_assert( 3 === substr_count( $result['html'], 'class="wp-seed-event-document__link"' ), 'Theme Builder holder did not resolve three document links.' );
+			$preview = WP_Seed_Events_Divi_Event_Document_Module::rest_preview( new WP_REST_Request( array( 'post_id' => 30, 'loop_id' => 11 ) ) );
+			defensive_assert( 3 === substr_count( $preview['html'], 'class="wp-seed-event-document__link"' ), 'Preview did not resolve three document links.' );
+		} finally {
+			$GLOBALS['defensive_queried_id'] = 0;
+			$GLOBALS['defensive_current_id'] = 0;
+		}
 	} );
 	restore_error_handler();
 

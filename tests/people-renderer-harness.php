@@ -249,9 +249,18 @@ p2_case( '15 information contact filter uses canonical role keys', function () u
 	p2_assert( 2 === p2_count( 'wp-seed-event-people__item', $html ), 'Information alias did not expose all canonical contacts.' );
 } );
 
-p2_case( '16 invalid role follows the historical all-people fallback', function () use ( $role_people ) {
+p2_case( '16 unknown roles return no results, empty roles return all and custom roles remain selectable', function () use ( $role_people ) {
 	$html = wp_seed_events_render_public_event_people_section( p2_event( $role_people ), array( 'role' => 'translated-label' ) );
-	p2_assert( 4 === p2_count( 'wp-seed-event-people__item', $html ), 'Invalid role fallback is not all people.' );
+	p2_assert( '' === $html, 'Unknown role broadened the result.' );
+	p2_assert( '' === wp_seed_events_render_public_event_people_section( p2_event( $role_people ), array( 'role' => '!?' ) ), 'Invalid role broadened the result.' );
+	$all = wp_seed_events_render_public_event_people_section( p2_event( $role_people ), array( 'role' => '' ) );
+	p2_assert( 4 === p2_count( 'wp-seed-event-people__item', $all ), 'Empty role did not show all people.' );
+	$custom = wp_seed_events_render_public_event_people_section(
+		p2_event( array( p2_person( 'Aline', array( 'guide' ), array( 'Guide' ) ), $role_people[0] ) ),
+		array( 'role' => 'guide' )
+	);
+	p2_contains( 'Aline', $custom, 'Custom role was discarded.' );
+	p2_assert( 1 === p2_count( 'wp-seed-event-people__item', $custom ), 'Custom role did not filter.' );
 } );
 
 p2_case( '17 public email is visible', function () use ( $complete ) {

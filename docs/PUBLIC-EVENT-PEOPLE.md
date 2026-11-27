@@ -66,7 +66,7 @@ Elle consomme uniquement une Event Data publique deja filtree et n'accede ni aux
 | `contact_layout` | `stacked` | `stacked`, `inline` ou `with_name` |
 | `contact_separator` | `—` | separateur entre coordonnees et, en mode `with_name`, entre le nom et la premiere coordonnee |
 
-Les roles canoniques sont `organizer`, `speaker` et `contact`. Plusieurs roles utilisent une logique OU. `all` est exclusif dans les interfaces ; une liste explicite ne combine jamais un second mode de filtrage. `registration_contact` et `information_contact` restent des alias de lecture pour les contenus historiques.
+Les roles integrés sont `organizer`, `speaker` et `contact`. Les roles personnalisés issus du registre des types de personnes sont également utilisables. Un filtre vide sélectionne toutes les personnes publiques. Une clé non vide sans correspondance ne donne aucun résultat. Plusieurs roles utilisent une logique OU. `all` est exclusif dans les interfaces ; une liste explicite ne combine jamais un second mode de filtrage. `registration_contact` et `information_contact` restent des alias de lecture pour les contenus historiques.
 
 `details` reste accepte pour les contenus historiques. Les nouvelles integrations doivent utiliser les options `show_*` et `link_*`. Un separateur explicitement enregistre reste inchange ; les nouvelles configurations utilisent un tiret cadratin.
 
@@ -104,7 +104,9 @@ Le template natif delegue au meme renderer partage. Il conserve l'ordre et la co
 
 ## Module Divi 5
 
-Le module `wp-seed-events/event-people` expose : titre, niveau, nom, roles, trois coordonnees, les choix de presentation email/site et les dispositions des personnes et coordonnees. Le mode telephone appartient a l'association evenement-personne et le libelle du site appartient a la fiche Personne ; les nouvelles instances Divi ne dupliquent aucun de ces champs.
+Le module `wp-seed-events/event-people` conserve le titre et le niveau des anciennes compositions. Une nouvelle instance Divi démarre avec le titre désactivé. La composition peut alors utiliser un Titre natif du builder.
+
+Le module expose le nom, roles, trois coordonnees, les choix de presentation email/site et les dispositions des personnes et coordonnees. Le mode telephone appartient a l'association evenement-personne et le libelle du site appartient a la fiche Personne ; les nouvelles instances Divi ne dupliquent aucun de ces champs.
 
 Les roles actives sont combines en logique OU. Sans role specifique, tous les roles sont affiches. Le module ne contient ni shortcode, ni ID fixe, ni lecture de meta et n'ajoute aucune route REST Personnes.
 

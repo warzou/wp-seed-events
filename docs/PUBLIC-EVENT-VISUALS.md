@@ -181,3 +181,8 @@ Le rendu public ne dépend ni d'iFolders, ni d'Instant Images, ni d'un builder. 
 - pas de détection au rendu d'un fichier physique manquant lorsque la pièce jointe et son URL existent ;
 - les textes alternatifs et légendes peuvent être vides ; aucun contenu éditorial n'est inventé ;
 - la boîte native Image mise en avant est masquée sur les événements ; le support `thumbnail` et la projection du premier visuel dans `_thumbnail_id` restent actifs.
+
+
+## Évolution candidate — documents et fichiers manquants
+
+Voir [Documents multiples et sous-éléments natifs Divi](MULTIPLE-DOCUMENTS-NATIVE-DIVI.md) pour la collection canonique, les alias, le paramètre Visuels show_document obsolète et les replis des médias indisponibles. Aucun déploiement automatique.

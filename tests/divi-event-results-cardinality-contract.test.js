@@ -69,7 +69,9 @@ const findAll = ( tree, predicate ) => {
 
 check( 'existing public condition remains registered under the stable ID', () => {
   const conditions = filters[ 'divi.fieldLibrary.conditionalDisplay.conditionsStore' ]( [] );
-  assert.equal( conditions.length, 2 );
+  assert.equal( conditions.length, 4 );
+  assert.ok( conditions.some( ( condition ) => condition.name === 'wpSeedEventsCurrentEventHasDates' ) );
+  assert.ok( conditions.some( ( condition ) => condition.name === 'wpSeedEventsCurrentEventHasStatus' ) );
   assert.equal( conditions[ 0 ].name, 'wpSeedEventsHasResults' );
   assert.equal( conditions[ 1 ].name, 'wpSeedEventsCurrentEventHasType' );
 } );

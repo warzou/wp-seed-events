@@ -32,7 +32,8 @@ assert.ok(!Object.prototype.hasOwnProperty.call(dates.attributes.content.default
 assert.ok(!Object.values(dates.attributes.content.settings.innerContent.items).some((item) => item.subName === 'show_title' && item.render !== false));
 assert.strictEqual(dates.attributes.content.settings.innerContent.items.legacyShowTitle.render, false);
 
-for (const metadata of [dates, people, visuals]) {
+assert.ok(visuals.attributes.eventListStyle.settings.decoration.layout);
+for (const metadata of [dates, people]) {
   const attrName = metadata === dates ? 'listStyle' : 'eventListStyle';
   const style = metadata.attributes[attrName];
   assert.deepStrictEqual(Object.keys(style.settings.advanced), ['markerType', 'markerPosition', 'leftIndent', 'occurrenceGap', 'markerColor']);
@@ -107,7 +108,6 @@ assert.ok(plugin.includes("personPanel.data('wpSeedSelectedPersonName'"));
 
 for (const relative of [
   'includes/integrations/divi/event-people-module/visual-builder/build/wp-seed-events-event-people.js',
-  'includes/integrations/divi/event-visuals-module/visual-builder/build/wp-seed-events-event-visuals.js',
 ]) {
   const bundle = fs.readFileSync(path.join(root, relative), 'utf8');
   assert.ok(bundle.includes('wp-seed-event-list'));

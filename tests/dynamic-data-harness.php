@@ -8,7 +8,6 @@
 declare(strict_types=1);
 
 define( 'ABSPATH', __DIR__ . '/' );
-define( 'WP_SEED_EVENTS_SHORT_DESCRIPTION_META_KEY', '_wp_seed_event_short_description' );
 define( 'WP_SEED_EVENTS_PROGRAMMING_STATUS_META_KEY', '_wp_seed_event_programming_status' );
 define( 'WP_SEED_EVENTS_PROGRAMMING_TEXT_META_KEY', '_wp_seed_event_programming_text' );
 define( 'WP_SEED_EVENTS_PROGRAMMING_VISIBLE_UNTIL_META_KEY', '_wp_seed_event_programming_visible_until' );
@@ -147,6 +146,17 @@ class WP_Block {
 	}
 }
 
+function wp_kses_post( $value ) { return strip_tags( $value, '<p><em><strong>' ); }
+function apply_filters( $hook, $value ) { return $value; }
+function wp_seed_events_public_boolean_option( $value, $default = true ) { return is_bool( $value ) ? $value : $default; }
+function wp_parse_args( $values, $defaults ) { return array_merge( $defaults, $values ); }
+function esc_url( $url ) { return esc_html( wp_seed_events_sanitize_public_http_url( $url ) ); }
+function esc_html( $value ) { return htmlspecialchars( $value, ENT_QUOTES, 'UTF-8' ); }
+function esc_attr( $value ) { return esc_html( $value ); }
+function sanitize_text_field( $value ) { return trim( strip_tags( $value ) ); }
+
+require dirname( __DIR__ ) . '/includes/public/descriptions.php';
+require dirname( __DIR__ ) . '/includes/public/document-renderer.php';
 require dirname( __DIR__ ) . '/includes/public/data-registry.php';
 require dirname( __DIR__ ) . '/includes/integrations/gutenberg/block-bindings.php';
 require dirname( __DIR__ ) . '/includes/integrations/gutenberg/event-dates-block.php';
@@ -340,6 +350,23 @@ if ( in_array( '--request-probe', $argv ?? array(), true ) ) {
 	exit( 0 );
 }
 
+d0_case( 'documents use the actual renderer and honor explicit empty', function () {
+	d0_event( 951 );
+	$GLOBALS['d0_events'][951]['event_documents'] = array(
+		array( 'id' => 1, 'url' => 'https://example.test/program.pdf', 'mime_type' => 'application/pdf', 'display_name' => 'Programme' ),
+		array( 'id' => 2, 'availability' => 'missing', 'display_name' => 'Archive' ),
+	);
+	$html = wp_seed_events_dynamic_data_get_value( 'event_documents', 951 );
+	d0_assert( false !== strpos( $html, 'href="https://example.test/program.pdf"' ), 'canonical link missing' );
+	d0_assert( false !== strpos( $html, 'indisponible : Archive' ), 'missing reference disappears' );
+	d0_assert( '2' === wp_seed_events_dynamic_data_get_value( 'event_documents_count', 951 ), 'document count differs' );
+
+	d0_event( 952 );
+	$GLOBALS['d0_events'][952]['event_document'] = $GLOBALS['d0_events'][951]['event_documents'][0];
+	$GLOBALS['d0_events'][952]['event_documents'] = array();
+	d0_assert( '' === wp_seed_events_dynamic_data_get_value( 'event_documents', 952 ), 'empty collection fell back to the legacy PDF' );
+} );
+
 /* Cache: 13 required cases. */
 d0_case( 'cache first valid call computes once', function () {
 	d0_event( 101, 'Alpha' );
@@ -419,7 +446,7 @@ d0_case( 'cache preserves all existing values', function () {
 	$expected = array(
 		'title' => 'Stable', 'types' => 'Atelier, Stage', 'status' => 'À venir', 'next_date' => 'Next 110',
 		'next_time' => '10:00', 'display_date' => 'Display 110', 'display_time' => '10:00 - 12:00',
-		'place' => 'Place 110', 'description' => 'Description 110',
+		'place' => 'Place 110', 'description' => '<div class="wp-seed-events-rich-content"><p>Description 110</p></div>',
 	);
 	foreach ( $expected as $field => $value ) {
 		d0_assert( $value === wp_seed_events_dynamic_data_get_value( $field, 110 ), 'changed ' . $field );
@@ -438,11 +465,11 @@ d0_case( 'programming Dynamic Data exposes status and multiline text only', func
 d0_case( 'registry declares the exact D3 keys once', function () {
 	$expected = array(
 		'title', 'types', 'status', 'programming_status', 'programming_text', 'next_date', 'next_time', 'display_date', 'display_time',
-		'place', 'place_address', 'contact', 'description', 'excerpt', 'practical_info',
-		'event_document_filename', 'url', 'place_url', 'event_document_url',
+		'place', 'place_address', 'contact', 'description', 'excerpt', 'description_excerpt', 'practical_info',
+		'event_documents', 'event_documents_count', 'event_document_filename', 'event_document_display_name', 'url', 'place_url', 'event_document_url', 'calendar_all_occurrences_url',
 		'communication_visual',
 	);
-	$url_fields   = array( 'url', 'place_url', 'event_document_url' );
+	$url_fields   = array( 'url', 'place_url', 'event_document_url', 'calendar_all_occurrences_url' );
 	$image_fields = array( 'communication_visual' );
 	$fields     = wp_seed_events_dynamic_data_fields();
 	$keys       = array_keys( $fields );
@@ -677,6 +704,10 @@ d0_case( 'multiline text special characters and HTML stay safe', function () {
 			continue;
 		}
 
+		if ( 'rich_html' === wp_seed_events_dynamic_data_field_format( $field ) ) {
+			d0_assert( ! preg_match( '/<(?:script|iframe)\b/i', $value ), 'Unsafe tag in ' . $field );
+			continue;
+		}
 		d0_assert( false === strpos( $value, '<' ), 'HTML found in ' . $field );
 	}
 } );
@@ -825,14 +856,16 @@ d0_case( 'guard event Query Loop exposes every text binding', function () {
 		'next_time' => '10:00', 'display_date' => 'Display 306', 'display_time' => '10:00 - 12:00',
 		'place' => 'Place 306', 'place_address' => 'Address 306',
 		'contact' => 'Claire 306 · +33 1 23 45 67 89 · claire@example.test · https://example.test/claire',
-		'description' => 'Description 306',
-		'excerpt' => 'Excerpt 306', 'practical_info' => "Line one\nLine two",
-		'event_document_filename' => 'programme-306.pdf',
+		'description' => '<div class="wp-seed-events-rich-content"><p>Description 306</p></div>',
+		'excerpt' => 'Excerpt 306', 'description_excerpt' => 'Description 306', 'practical_info' => "Line one\nLine two",
+		'event_documents' => '', 'event_documents_count' => '0',
+		'event_document_filename' => 'programme-306.pdf', 'event_document_display_name' => '',
 		'url' => 'https://example.test/events/event-306/',
 		'place_url' => 'http://places.example.test/place-306/',
 		'event_document_url' => 'https://cdn.example.test/programme-306.pdf',
+		'calendar_all_occurrences_url' => '',
 		'communication_visual' => '',
-	) === $values, 'loop values' );
+	) === $values, 'loop values: ' . json_encode( $values, JSON_UNESCAPED_UNICODE ) );
 } );
 
 d0_case( 'guard pages Query Loop nested in event is empty', function () {

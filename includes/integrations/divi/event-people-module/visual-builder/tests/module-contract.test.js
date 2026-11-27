@@ -219,7 +219,7 @@ test('common coordinate typography targets plain text and links before legacy ov
 test('legacy decorations remain renderable but hidden from the new Style UI', () => {
   assert.deepStrictEqual(Object.keys(metadata.attributes.module.settings.decoration), ['layout']);
   assert.strictEqual(metadata.attributes.sectionStyle.settings, undefined);
-  ['listStyle', 'emailLinkStyle', 'phoneLinkStyle', 'publicLinkStyle', 'contactSeparatorStyle'].forEach((attribute) => {
+  ['emailLinkStyle', 'phoneLinkStyle', 'publicLinkStyle', 'contactSeparatorStyle'].forEach((attribute) => {
     assert.ok(metadata.attributes[attribute]);
     assert.strictEqual(metadata.attributes[attribute].settings, undefined);
     assert.ok(source.includes(`attrName: '${attribute}'`));
@@ -234,8 +234,15 @@ test('Style UI uses the concise people groups', () => {
   Object.values(metadata.settings.groups).forEach((group) => {
     if (group.panel === 'design') groups.push(group.component.props.groupLabel);
   });
-  assert.deepStrictEqual(groups, ['Module', 'Titre', 'Personne', 'Nom', 'Coordonnées', 'Liste', 'Séparateur Nom / Coordonnées']);
-  assert.strictEqual(new Set(groups).size, 7);
+  ['listStyle', 'itemStyle', 'contactListStyle', 'contactItemStyle'].forEach((attribute) => {
+    const feature = attribute === 'contactItemStyle' ? 'spacing' : 'layout';
+    assert.ok(metadata.attributes[attribute]?.settings?.decoration?.[feature], `Native layout omitted for ${attribute}`);
+    assert.ok(source.includes(`attrName: '${attribute}'`) && phpModule.includes(`'${attribute}'`));
+  });
+  assert.match(metadata.attributes.contactListStyle.selector, /__contacts$/);
+  assert.match(metadata.attributes.contactItemStyle.selector, /__contacts\s*>\s*li$/);
+  assert.ok(groups.includes('Titre') && groups.includes('Liste'));
+  assert.match(source, /title: '',\s*show_title: 'off'/);
 });
 test('bootstrap registers dependency and app-window bundle once', () => {
   assert.strictEqual((bootstrap.match(/wp_seed_events_divi_register_event_people_module/g) || []).length, 2);

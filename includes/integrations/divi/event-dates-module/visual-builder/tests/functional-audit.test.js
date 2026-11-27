@@ -89,7 +89,7 @@ const styleAttributes = {
   timeStyle: ['{{selector}} .wp-seed-event-date__time', ['font']],
   statusStyle: ['{{selector}} .wp-seed-event-date__status', ['font']],
   calendarLinkStyle: ['{{selector}} .wp-seed-event-calendar-link', []],
-  occurrenceStyle: ['{{selector}} .wp-seed-event-date', ['spacing']],
+  occurrenceStyle: ['{{selector}} .wp-seed-event-date', ['spacing', 'layout', 'sizing', 'background', 'border']],
 };
 let specificStyleFamilies = 0;
 for (const [name, expected] of Object.entries(styleAttributes)) {
@@ -98,7 +98,7 @@ for (const [name, expected] of Object.entries(styleAttributes)) {
   assert.strictEqual(attribute.selector, expected[0]);
   assert.deepStrictEqual(decoration, expected[1]);
   specificStyleFamilies += decoration.length;
-  assert.ok(reactSource.includes(`elements.style({ attrName: '${name}' })`));
+  assert.ok(reactSource.includes(`elements.style({ attrName: '${name}'`));
   assert.ok(phpSource.includes(`'${name}'`));
 }
 
@@ -143,7 +143,7 @@ const exposedFamilies = Object.keys(contentFields).length
   + specificStyleFamilies
   + nativeModuleFamilies.length
   + 2; // Admin label and HTML attributes are native module controls.
-assert.strictEqual(exposedFamilies, 39);
+assert.strictEqual(exposedFamilies, 43);
 assert.strictEqual(metadata.attributes.__loop_post_id.default, '');
 
 console.log(`Divi event Dates functional inventory: ${exposedFamilies} exposed control families verified; hidden loop and legacy calendar context are not user-facing.`);

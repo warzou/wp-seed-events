@@ -217,7 +217,7 @@ p5_case( '17 organizer filter', function () {
 p5_case( '18 speaker filter', fn() => p5_contains( 'Benoit', p5_render( array( 'postId' => 10, 'postType' => 'wp_seed_event' ), array( 'role' => 'speaker' ) ), 'Speaker missing.' ) );
 p5_case( '19 registration filter', fn() => p5_contains( 'Claire', p5_render( array( 'postId' => 10, 'postType' => 'wp_seed_event' ), array( 'role' => 'registration_contact' ) ), 'Registration contact missing.' ) );
 p5_case( '20 information filter', fn() => p5_contains( 'David', p5_render( array( 'postId' => 11, 'postType' => 'wp_seed_event' ), array( 'role' => 'information_contact' ) ), 'Information contact missing.' ) );
-p5_case( '21 invalid role falls back to all', fn() => p5_contains( 'Claire', p5_render( array( 'postId' => 10, 'postType' => 'wp_seed_event' ), array( 'role' => 'private_role' ) ), 'Invalid role did not fall back.' ) );
+p5_case( '21 unknown role is empty', fn() => p5_assert( '' === p5_render( array( 'postId' => 10, 'postType' => 'wp_seed_event' ), array( 'role' => 'private_role' ) ), 'Unknown role broadened the result.' ) );
 p5_case( '22 default title', fn() => p5_contains( 'Contacts et intervenants', p5_render( array( 'postId' => 11, 'postType' => 'wp_seed_event' ) ), 'Default title missing.' ) );
 p5_case( '23 custom title', fn() => p5_contains( 'Equipe', p5_render( array( 'postId' => 11, 'postType' => 'wp_seed_event' ), array( 'title' => 'Equipe' ) ), 'Custom title missing.' ) );
 p5_case( '24 empty title', fn() => p5_not_contains( '<h2', p5_render( array( 'postId' => 11, 'postType' => 'wp_seed_event' ), array( 'title' => '' ) ), 'Empty title rendered.' ) );

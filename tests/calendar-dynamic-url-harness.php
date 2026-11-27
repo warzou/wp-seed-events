@@ -214,6 +214,11 @@ namespace {
 	}
 
 	require_once dirname( __DIR__ ) . '/includes/public/calendar.php';
+	function wp_kses_post( $value ) { return strip_tags( $value, '<p>' ); }
+	function apply_filters( $hook, $value ) { return $value; }
+	function wp_seed_events_public_boolean_option( $value, $default = true ) { return is_bool( $value ) ? $value : $default; }
+	require_once dirname( __DIR__ ) . '/includes/public/descriptions.php';
+	require_once dirname( __DIR__ ) . '/includes/public/document-renderer.php';
 	require_once dirname( __DIR__ ) . '/includes/public/data-registry.php';
 	require_once dirname( __DIR__ ) . '/includes/integrations/divi/context.php';
 	require_once dirname( __DIR__ ) . '/includes/integrations/divi/class-dynamic-content-text.php';
