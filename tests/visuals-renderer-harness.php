@@ -109,13 +109,27 @@ function block_core_image_render_lightbox( $html, $block, WP_Block $instance ) {
 		'gallery' => (string) ( $instance->context['galleryId'] ?? '' ),
 	);
 
-	return str_replace( '<figure ', '<figure data-native-lightbox="1" ', $html );
+	$html = str_replace( '<figure ', '<figure data-native-lightbox="1" ', $html );
+	return str_replace( '</figure>', '<button class="lightbox-trigger"></button></figure>', $html );
+}
+
+class WP_Block_Type_Registry {
+	public static function get_instance() { return new self(); }
+	public function is_registered( $name ) { return 'core/image' === $name; }
+}
+
+class WP_HTML_Tag_Processor {
+	private $html;
+	public function __construct( $html ) { $this->html = $html; }
+	public function next_tag( $query ) {
+		return str_contains( $this->html, '<button class="' . $query['class_name'] . '">' );
+	}
 }
 
 class WP_Block {
 	public $context;
 	private $block;
-	function __construct( $block, $context ) { $this->block = $block; $this->context = $context; }
+	function __construct( $block, $context, $registry ) { $this->block = $block; $this->context = $context; }
 	function render() {
 		wp_seed_events_visuals_assert( 'core/image' === $this->block['blockName'], 'Not a native image block.' );
 		wp_seed_events_visuals_assert( 'contain' === $this->block['attrs']['scale'], 'Image can crop.' );

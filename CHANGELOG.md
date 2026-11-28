@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0-beta.11 - 2026-11-28
+
+- Rétablit la visionneuse WordPress des visuels d’événements quand le thème charge le bloc Image à la demande, y compris dans un corps Theme Builder Divi 5 sans bloc éditorial.
+- Fournit un lien vers le fichier original lorsque WordPress ne crée pas de commande d’agrandissement. Les réglages, contenus et données des événements restent compatibles avec beta.10.
+
 ## 0.2.0-beta.10 - 2026-11-28
 
 - Collection ordonnée de documents, noms d’affichage, format facultatif et repli sur le PDF historique.

@@ -45,6 +45,6 @@ const bootstrap = read('wp-seed-events.php');
 const classifications = read('includes/public/classifications.php');
 assert.ok(classifications.includes("'wp_seed_event_type'"));
 assert.ok(classifications.includes("'wp_seed_event_flag'"));
-assert.ok(bootstrap.includes("version: 0.2.0-beta.10") || bootstrap.includes('Version: 0.2.0-beta.10'));
+assert.strictEqual(bootstrap.match(/^ \* Version: (\S+)/m)?.[1], JSON.parse(read('package.json')).version);
 
 console.log('Legacy Parcours removal contract: PASS');

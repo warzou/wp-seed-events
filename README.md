@@ -1,6 +1,6 @@
 # WP Seed Events
 
-Version actuelle : `0.2.0-beta.10`
+Version actuelle : `0.2.0-beta.11`
 
 WP Seed Events est un plugin WordPress autonome pour administrer, publier et composer des evenements a occurrences multiples. Cette beta livre le lifecycle, les collections d'occurrences Gutenberg et Divi ainsi que l'updater WordPress natif, sans modifier le stockage canonique ni les contenus existants.
 
@@ -102,4 +102,4 @@ Reinstaller la copie exacte du dossier plugin anterieur. Les evenements, metas e
 - [Dynamic Data](docs/PUBLIC-EVENT-DYNAMIC-DATA.md)
 - [Compatibilite et deprecations](docs/PUBLIC-API-COMPATIBILITY.md)
 
-Voir les [notes de version beta.10](docs/RELEASE-0.2.0-beta.10.md), le [guide de migration et de rollback](docs/MIGRATION-beta.9-to-beta.10.md) et le [changelog](CHANGELOG.md).
+Voir les [notes de version beta.11](docs/RELEASE-0.2.0-beta.11.md), les [notes de version beta.10](docs/RELEASE-0.2.0-beta.10.md), le [guide de migration et de rollback](docs/MIGRATION-beta.9-to-beta.10.md) et le [changelog](CHANGELOG.md).

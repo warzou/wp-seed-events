@@ -386,9 +386,12 @@ wp_seed_events_visuals_shortcode_case(
 	function () {
 		$linked   = wp_seed_events_event_visuals_shortcode( array( 'id' => 1011, 'click_action' => 'original' ) );
 		$unlinked = wp_seed_events_event_visuals_shortcode( array( 'id' => 1011, 'click_action' => 'none' ) );
+		$fallback = wp_seed_events_event_visuals_shortcode( array( 'id' => 1011, 'click_action' => 'lightbox' ) );
 
 		wp_seed_events_visuals_shortcode_contains( 'wp-seed-event-visuals__image-link', $linked, 'Original link was not enabled.' );
 		wp_seed_events_visuals_shortcode_not_contains( 'wp-seed-event-visuals__image-link', $unlinked, 'Original link was not disabled.' );
+		wp_seed_events_visuals_shortcode_contains( 'wp-seed-event-visuals__source-link', $fallback, 'No original link on WordPress without the Core lightbox API.' );
+		wp_seed_events_visuals_shortcode_not_contains( '<noscript>', $fallback, 'The original link must be available even when JavaScript is enabled.' );
 	}
 );
 
