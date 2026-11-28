@@ -9,7 +9,19 @@ const php = fs.readFileSync(path.join(pluginRoot, 'includes/integrations/divi/cl
 const defaults = metadata.attributes.content.default.innerContent.desktop.value;
 let passed = 0; const test = (name, fn) => { fn(); passed++; console.log(`OK ${passed} - ${name}`); };
 test('module has a distinct stable ID', () => assert.strictEqual(metadata.name, 'wp-seed-events/event-document'));
-test('module has exact content controls', () => assert.deepStrictEqual(Object.keys(defaults), ['show_document', 'link_text', 'name_display', 'name_position']));
+test('module has exact content controls', () => assert.deepStrictEqual(Object.keys(defaults), ['show_document', 'link_text', 'name_display', 'name_position', 'show_format']));
+test('format is an opt-in native Divi toggle', () => {
+  const control = metadata.attributes.content.settings.innerContent.items.showFormat;
+  assert.strictEqual(control.subName, 'show_format');
+  assert.strictEqual(control.render, true);
+  assert.deepStrictEqual(control.component, { name: 'divi/toggle', type: 'field' });
+  assert.strictEqual(defaults.show_format, 'off');
+});
+test('old attrs default to off and explicit values reach the REST preview', () => {
+  assert.match(source, /show_format:\s*typeof value\.show_format === 'string' \? value\.show_format : 'off'/);
+  assert.match(source, /new URLSearchParams\(request\)/);
+  assert.match(php, /'show_format'\s*=>\s*\$request->get_param\('show_format'\)/);
+});
 test('new UI omits the redundant visibility toggle while runtime storage remains compatible', () => { assert.ok(!metadata.attributes.content.settings.innerContent.items.showDocument); assert.ok(php.includes("'show_document'")); });
 test('default link text is exact', () => assert.strictEqual(defaults.link_text, 'Télécharger le document'));
 test('link text follows the native Divi object-attribute text contract', () => {
@@ -30,4 +42,4 @@ test('preview consumes the live attrs supplied by the Divi edit renderer', () =>
 test('new link text wins while the historical nested value remains readable', () => { assert.ok(source.includes('linkTextValue(attrs)')); assert.ok(source.includes('value.link_text')); assert.ok(php.includes('get_link_text_value')); assert.ok(php.includes("$attrs['linkText']['innerContent']['desktop']['value']")); });
 test('preview is read-only protected and abortable', () => { assert.ok(php.includes('WP_REST_Server::READABLE')); assert.ok(php.includes('edit_posts')); assert.ok(source.includes('AbortController')); });
 test('bundle exists', () => assert.ok(fs.statSync(path.join(root, 'build/wp-seed-events-event-document.js')).size > 0));
-assert.strictEqual(passed, 14); console.log('Divi event document module contract: 14/14 OK');
+assert.strictEqual(passed, 16); console.log('Divi event document module contract: 16/16 OK');

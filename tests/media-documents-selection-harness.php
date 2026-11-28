@@ -54,6 +54,15 @@ check(wp_seed_events_migrate_event_documents(7),'Migration success');check(!wp_s
 save_documents([['id'=>2,'display_name'=>'Inscription'],['id'=>1,'display_name'=>''],['id'=>2],['id'=>3,'display_name'=>'Programme Word']]);
 $d=wp_seed_events_get_event_documents(7);check(array_column($d,'id')===[2,1,3],'Ordered/dedup');check($d[2]['format']==='DOCX','Format');check((int)$meta[7]['_wp_seed_event_flyer_pdf_id']===2,'Legacy first PDF');
 $html=wp_seed_events_render_public_event_document_section(['event_documents'=>$d],['show_format'=>true]);check(substr_count($html,'class="wp-seed-event-document__link"')===3,'All docs');check(strpos($html,'DOCX')!==false,'Format visible');
+$documents=['event_documents'=>$d];
+$without_format=wp_seed_events_render_public_event_document_section($documents);
+check($without_format===wp_seed_events_render_public_event_document_section($documents,['show_format'=>'off']),'Omitted format matches explicit off');
+check(substr_count($html,'wp-seed-event-document__format')===3,'Enabled format appends exactly one badge per document');
+check(preg_replace('~<span class="wp-seed-event-document__format">[^<]*</span>~','',$html)===$without_format,'Format toggle preserves names, destinations and order');
+$legacy_document=['event_document'=>$d[0]];
+$legacy_output=wp_seed_events_render_public_event_document_section($legacy_document,['link_text'=>'Télécharger le PDF']);
+check(substr_count($legacy_output,'class="wp-seed-event-document__link"')===1 && strpos($legacy_output,'Télécharger le PDF')!==false && strpos($legacy_output,'wp-seed-event-document__format')===false,'Legacy singleton keeps its saved label without a format badge');
+check(strpos(wp_seed_events_render_public_event_document_section($legacy_document,['show_format'=>'on']),'wp-seed-event-document__format')!==false,'Legacy singleton supports explicit format display');
 $before=$meta[7];
 $GLOBALS['fail_write_key']=WP_SEED_EVENTS_DOCUMENTS_META_KEY;
 save_documents([['id'=>1]]);

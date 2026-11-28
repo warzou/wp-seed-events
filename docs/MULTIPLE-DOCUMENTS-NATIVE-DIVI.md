@@ -18,7 +18,7 @@ Le module existant `wp-seed-events/event-document` est conservé et affiche tous
 
 `[wp_seed_event_document id="123" show_format="on"]` permet d’afficher le format. Le nouveau contrôle Divi Afficher le format est désactivé par défaut pour préserver les rendus existants. Les libellés déjà personnalisés contenant PDF ne sont pas réécrits automatiquement : les remplacer manuellement par un libellé générique avant d’associer d’autres formats.
 
-Le paramètre historique show_document du shortcode Visuels est maintenu comme paramètre obsolète sans effet : Visuels affiche uniquement les images et Document affiche les fichiers. Cette séparation évite tout double rendu implicite et préserve le contrat existant. Utiliser les deux composants quand les deux types de médias sont souhaités.
+Dans la candidate, `show_document` est un paramètre inactif du shortcode Visuels. Vérifier son usage avant une mise à jour depuis beta.9, qui peut afficher le PDF historique via `[wp_seed_event_visuals show_document="true"]`. Sur une composition revue volontairement, placer les Visuels et les Documents à leurs emplacements respectifs. La présence d'un PDF dans les métadonnées ne suffit pas à l'afficher dans un modèle personnalisé.
 
 ## Médias indisponibles
 
@@ -38,9 +38,16 @@ Personnes : la liste et chaque personne disposent de panneaux natifs; une cible 
 
 Les sous-éléments demandent explicitement à Divi d’émettre display (`styleProps.layout.render.display`). Leur état initial réel est déclaré avec defaultPrintedStyleAttr (block pour une liste ou un conteneur, list-item pour une occurrence/personne); le moteur Divi suppose sinon flex et peut supprimer à tort une déclaration display:flex. Le petit fichier fonctionnel `native-sub-layout.css` consomme seulement les variables de gap générées par Divi; il ne choisit aucun nombre de colonnes, largeur, couleur ou breakpoint. Les espacements et dimensions natifs sont prioritaires afin que les listes du thème ne neutralisent pas un réglage explicite. Aucun CSS spécifique à un site ni JavaScript graphique nouveau n’est nécessaire.
 
-## Limites et migration
+## Modes de rendu Divi et passage volontaire au Theme Builder
 
-Le défaut historique de chargement des styles natifs dans full_model reste ouvert. La qualification repose sur un véritable corps Theme Builder. Aucun résultat présenté ici ne constitue une correction de full_model.
+Le mode historique `full_model` reste disponible. Il compose les fiches à partir de la page modèle sélectionnée. Les composants présents dans cette composition déterminent ce qui s’affiche. En `full_model`, Divi peut découvrir la page après sa collecte initiale des actifs. Les réglages CSS et JavaScript natifs de Divi ne sont donc pas garantis, y compris si un cache existant donne un rendu correct. Pour une nouvelle composition qui dépend de ces réglages, utiliser `theme` avec un véritable corps Theme Builder.
+
+1. Sauvegarder la page modèle, ses options de rendu, les affectations Theme Builder et les métadonnées des événements concernés. Examiner les shortcodes et emplacements des PDF dans la composition existante.
+2. Sur une copie, créer un corps Theme Builder de test pour les fiches d’événements et y porter volontairement les composants. Prévoir un composant Documents explicite lorsque des fichiers doivent apparaître.
+3. Affecter ce corps aux seules fiches visées, choisir `theme`, puis vérifier une fiche ancienne et une fiche récente dans le Visual Builder et sur le frontend, à froid puis après rechargement. Valider les liens de documents, le partage, les visuels et la lightbox.
+4. Pour revenir à la configuration précédente, rétablir l’affectation Theme Builder initiale, la page modèle sauvegardée et le mode `full_model`. Régénérer les ressources Divi concernées et vérifier les mêmes fiches. Aucun modèle existant n’est converti automatiquement.
+
+## Migration des documents et retour arrière
 
 Avant une intégration dans une release : sauvegarder fichiers, base, champs médias et modèles Divi; qualifier la base source complète, dont les évolutions préexistantes non publiées; vérifier le schéma de projection correspondant; tester les anciens et nouveaux événements. Les données nouvelles restent dans la métadonnée structurée si le code est retiré, mais une ancienne version ne sait afficher qu’un PDF : conserver la sauvegarde des collections complètes. Une édition réalisée avec l’ancien runtime modifie uniquement sa projection singulière. Après réinstallation du nouveau runtime, la collection présente en base prime toujours. Sauvegarder les deux états et réconcilier explicitement une modification faite sous l’ancienne version.
 
