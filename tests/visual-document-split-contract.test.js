@@ -86,7 +86,7 @@ check('technical module and binding identities remain stable', () => {
   assert.ok(visualsClass.includes("const MODULE_NAME = 'wp-seed-events/event-visuals'"));
 });
 check('version remains beta.9 and no Content Kit dependency exists', () => {
-  assert.ok(plugin.includes('Version: 0.2.0-beta.9'));
+  assert.ok(plugin.includes('Version: 0.2.0-beta.10'));
   [visualsClass, documentClass, rendering, media].forEach((source) => assert.ok(!/content[ -]kit/i.test(source)));
 });
 assert.strictEqual(passed, 12);

@@ -1,13 +1,22 @@
 # Changelog
 
-## Unreleased
+## 0.2.0-beta.10 - 2026-11-28
+
+- Collection ordonnée de documents, noms d’affichage, format facultatif et repli sur le PDF historique.
+- Disponibilité des médias contrôlée sans effacer les références enregistrées. Les visuels s’appuient sur la visionneuse WordPress Core lorsqu’elle est disponible.
+- Conditions Divi Dates et Statut pour l’événement courant. Réglages natifs de Dates, Personnes et Documents harmonisés avec leurs sous-éléments.
+- Partage unifié dans les compositions et maintien du shortcode historique. Les surfaces Gutenberg et Dynamic Data Documents utilisent la même collection.
+- La séparation Visuels/Documents déjà présente sur `main` entre dans le paquet officiel. Les compositions issues de la beta.9 officielle qui utilisent le PDF implicite de Visuels doivent ajouter Documents.
+- Le mode `full_model` reste pris en charge pour les compositions historiques. Les actifs natifs Divi 5 y restent non garantis.
+
+Voir les [notes de version](docs/RELEASE-0.2.0-beta.10.md) et le [guide de migration](docs/MIGRATION-beta.9-to-beta.10.md).
 
 ### Ablation du champ métier Parcours
 
 - Retrait complet de l'ancienne cohorte et de l'annee associee dans l'admin, les APIs publiques, Event Data, REST, Dynamic Data, Gutenberg et Divi.
 - La collection d'occurrences publique reste plate et retrocompatible pour ses filtres generiques.
 - Le lifecycle interne passe au schema 6 et supprime les anciennes colonnes techniques reconstruisibles, sans migration des contenus evenementiels.
-- Les anciennes cles eventuellement presentes dans un contenu sauvegarde sont ignorees ; la version du plugin reste `0.2.0-beta.9`.
+- Les anciennes cles eventuellement presentes dans un contenu sauvegarde sont ignorees.
 
 ## 0.2.0-beta.9 - 2026-08-04
 

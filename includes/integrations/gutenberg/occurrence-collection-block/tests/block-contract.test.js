@@ -16,7 +16,7 @@ const contextSource = fs.readFileSync(
 
 assert.strictEqual( metadata.name, 'wp-seed-events/occurrence-collection' );
 assert.strictEqual( metadata.apiVersion, 3 );
-assert.strictEqual( metadata.version, '0.2.0-beta.9' );
+assert.strictEqual( metadata.version, '0.2.0-beta.10' );
 assert.strictEqual( metadata.attributes.perPage.default, 20 );
 assert.strictEqual( metadata.editorScript, 'file:./index.js' );
 assert.ok( source.includes( 'wp-seed-events/occurrence-field' ) );
