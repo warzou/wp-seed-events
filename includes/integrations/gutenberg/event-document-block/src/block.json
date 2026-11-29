@@ -2,7 +2,7 @@
   "$schema": "https://schemas.wp.org/trunk/block.json",
   "apiVersion": 3,
   "name": "wp-seed-events/event-document-block",
-  "version": "0.2.0-beta.10",
+  "version": "0.2.0-beta.12",
   "title": "WPSEvents — Document",
   "category": "widgets",
   "icon": "media-document",

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.0-beta.12 - 2026-11-29
+
+- Ajoute la case **Simple participation** à l’éditeur d’événement. Le défaut `organized` est implicite. Cocher la case enregistre `participating` sur l’événement parent.
+- Expose le mode normalisé dans les API et comme filtre de collection. Les collections existantes utilisent `all` par défaut. Les occurrences héritent du mode de leur parent.
+- Intègre le filtre dans le Query Loop et le bloc Collection d’occurrences Gutenberg, ainsi que dans le module Collection d’occurrences Divi 5.
+- Préserve les événements historiques et le rendu public. Aucune migration globale. Le filtre du Loop Builder Divi générique reste hors de cette livraison.
+
+Voir les [notes de version](docs/RELEASE-0.2.0-beta.12.md).
+
 ## 0.2.0-beta.11 - 2026-11-28
 
 - Rétablit la visionneuse WordPress des visuels d’événements quand le thème charge le bloc Image à la demande, y compris dans un corps Theme Builder Divi 5 sans bloc éditorial.
