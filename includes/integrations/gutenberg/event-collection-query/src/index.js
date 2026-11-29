@@ -61,6 +61,12 @@ const PINNED_OPTIONS = [
   { label: __( 'Épinglés uniquement', 'wp-seed-events' ), value: 'only' },
 ];
 
+const ORGANIZATION_OPTIONS = [
+  { label: __( 'Tous', 'wp-seed-events' ), value: 'all' },
+  { label: __( 'Organisé par nous', 'wp-seed-events' ), value: 'organized' },
+  { label: __( 'Nous participons', 'wp-seed-events' ), value: 'participating' },
+];
+
 const ORDER_OPTIONS = [
   { label: __( 'Croissant', 'wp-seed-events' ), value: 'ASC' },
   { label: __( 'Décroissant', 'wp-seed-events' ), value: 'DESC' },
@@ -86,6 +92,7 @@ const DEFAULT_QUERY = {
   wpSeedEventsType: '',
   wpSeedEventsStatus: 'upcoming',
   wpSeedEventsPinned: 'all',
+  wpSeedEventsOrganizationMode: 'all',
   wpSeedEventsOrder: 'ASC',
   wpSeedEventsOrderBy: BUSINESS_ORDER,
 };
@@ -135,6 +142,7 @@ const withEventCollectionControls = createHigherOrderComponent(
     const type = selectValue( typeOptions, query.wpSeedEventsType, '' );
     const status = selectValue( STATUS_OPTIONS, query.wpSeedEventsStatus, 'upcoming' );
     const pinned = selectValue( PINNED_OPTIONS, query.wpSeedEventsPinned, 'all' );
+    const organizationMode = selectValue( ORGANIZATION_OPTIONS, query.wpSeedEventsOrganizationMode, 'all' );
     const order = selectValue( ORDER_OPTIONS, query.wpSeedEventsOrder, 'ASC' );
     const perPage = Math.min( 100, Math.max( 1, Number.parseInt( query.perPage, 10 ) || 6 ) );
 
@@ -173,6 +181,12 @@ const withEventCollectionControls = createHigherOrderComponent(
               value={ pinned }
               options={ PINNED_OPTIONS }
               onChange={ ( value ) => updateQuery( { wpSeedEventsPinned: value } ) }
+            />
+            <SelectControl
+              label={ __( 'Organisation de l’événement', 'wp-seed-events' ) }
+              value={ organizationMode }
+              options={ ORGANIZATION_OPTIONS }
+              onChange={ ( value ) => updateQuery( { wpSeedEventsOrganizationMode: value } ) }
             />
             <SelectControl
               label={ __( 'Trier par', 'wp-seed-events' ) }

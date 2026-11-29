@@ -26,7 +26,7 @@
       "type": "object",
       "default": {"innerContent": {"desktop": {"value": {
         "event_id": 0,
-        "type": "", "status": "upcoming", "pinned": "all", "include_cancelled": "off",
+        "type": "", "status": "upcoming", "pinned": "all", "organization_mode": "all", "include_cancelled": "off",
         "from": "", "to": "", "order": "chronological", "page": 1, "per_page": 20,
         "collection_instance_id": "",
         "show_event_title": "on", "show_event_type": "off", "show_event_status": "off",
@@ -42,6 +42,7 @@
         "eventType": {"groupSlug": "collectionQuery", "priority": 50, "render": true, "subName": "type", "label": "Type d’événement", "features": {"sticky": false, "responsive": false, "hover": false, "dynamicContent": false}, "component": {"name": "divi/text", "type": "field"}},
         "status": {"groupSlug": "collectionQuery", "priority": 60, "render": true, "subName": "status", "label": "Statut temporel", "features": {"sticky": false, "responsive": false, "hover": false, "dynamicContent": false}, "component": {"name": "divi/select", "type": "field", "props": {"options": {"upcoming": {"label": "À venir"}, "past": {"label": "Passées"}, "all": {"label": "Toutes"}}}}},
         "pinned": {"groupSlug": "collectionQuery", "priority": 70, "render": true, "subName": "pinned", "label": "Événements épinglés", "features": {"sticky": false, "responsive": false, "hover": false, "dynamicContent": false}, "component": {"name": "divi/select", "type": "field", "props": {"options": {"all": {"label": "Tous"}, "only": {"label": "Uniquement les épinglés"}}}}},
+        "organizationMode": {"groupSlug": "collectionQuery", "priority": 75, "render": true, "subName": "organization_mode", "label": "Organisation de l’événement", "features": {"sticky": false, "responsive": false, "hover": false, "dynamicContent": false}, "component": {"name": "divi/select", "type": "field", "props": {"options": {"all": {"label": "Tous"}, "organized": {"label": "Organisé par nous"}, "participating": {"label": "Nous participons"}}}}},
         "includeCancelled": {"groupSlug": "collectionQuery", "priority": 80, "render": true, "subName": "include_cancelled", "label": "Inclure les annulations", "features": {"sticky": false, "responsive": false, "hover": false, "dynamicContent": false}, "component": {"name": "divi/toggle", "type": "field", "props": {"options": {"off": "Non", "on": "Oui"}}}},
         "from": {"groupSlug": "collectionQuery", "priority": 90, "render": true, "subName": "from", "label": "À partir du", "description": "Format : AAAA-MM-JJ", "features": {"sticky": false, "responsive": false, "hover": false, "dynamicContent": false}, "component": {"name": "divi/text", "type": "field"}},
         "to": {"groupSlug": "collectionQuery", "priority": 100, "render": true, "subName": "to", "label": "Jusqu’au", "description": "Format : AAAA-MM-JJ", "features": {"sticky": false, "responsive": false, "hover": false, "dynamicContent": false}, "component": {"name": "divi/text", "type": "field"}},

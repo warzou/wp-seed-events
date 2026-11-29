@@ -93,6 +93,7 @@ function occurrenceValue( field, context ) {
     event_type: item.event_type || '',
     event_status: item.event_status || '',
     event_is_pinned: item.is_pinned ? '1' : '0',
+    organization_mode: item.organization_mode || '',
     occurrence_uid: item.occurrence_uid || '',
     occurrence_start: item.start || '',
     occurrence_end: item.end || '',
@@ -134,6 +135,7 @@ function queryPath( attributes ) {
     type: attributes.eventType,
     status: attributes.status,
     pinned: attributes.pinned,
+    organization_mode: attributes.organizationMode,
     include_cancelled: attributes.includeCancelled ? '1' : '0',
     from: attributes.from,
     to: attributes.to,
@@ -270,6 +272,16 @@ function Edit( { attributes, setAttributes, clientId } ) {
               { label: __( 'Épinglés uniquement', 'wp-seed-events' ), value: 'only' },
             ] }
             onChange={ ( pinned ) => setAttributes( { pinned } ) }
+          />
+          <SelectControl
+            label={ __( 'Organisation de l’événement', 'wp-seed-events' ) }
+            value={ attributes.organizationMode }
+            options={ [
+              { label: __( 'Tous', 'wp-seed-events' ), value: 'all' },
+              { label: __( 'Organisé par nous', 'wp-seed-events' ), value: 'organized' },
+              { label: __( 'Nous participons', 'wp-seed-events' ), value: 'participating' },
+            ] }
+            onChange={ ( organizationMode ) => setAttributes( { organizationMode } ) }
           />
           <ToggleControl
             label={ __( 'Inclure les occurrences annulées', 'wp-seed-events' ) }

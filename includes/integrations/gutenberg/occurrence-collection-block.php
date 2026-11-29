@@ -42,6 +42,7 @@ function wp_seed_events_occurrence_collection_block_query_args( $attributes, $in
 		'type'              => $attributes['eventType'] ?? '',
 		'status'            => $attributes['status'] ?? 'upcoming',
 		'pinned'            => $attributes['pinned'] ?? 'all',
+		'organization_mode' => $attributes['organizationMode'] ?? 'all',
 		'include_cancelled' => ! empty( $attributes['includeCancelled'] ),
 		'from'              => $attributes['from'] ?? '',
 		'to'                => $attributes['to'] ?? '',

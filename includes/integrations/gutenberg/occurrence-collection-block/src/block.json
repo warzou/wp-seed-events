@@ -28,6 +28,11 @@
       "default": "all",
       "enum": ["all", "only"]
     },
+    "organizationMode": {
+      "type": "string",
+      "default": "all",
+      "enum": ["all", "organized", "participating"]
+    },
     "includeCancelled": {
       "type": "boolean",
       "default": false

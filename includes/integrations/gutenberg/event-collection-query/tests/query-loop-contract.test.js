@@ -65,6 +65,14 @@ check( 'pinned values are complete', () => {
   assert.ok( source.includes( "value: 'only'" ) );
 } );
 
+check( 'organization filter defaults to all and reaches the query adapter', () => {
+  assert.ok( source.includes( "wpSeedEventsOrganizationMode: 'all'" ) );
+  assert.ok( source.includes( 'wpSeedEventsOrganizationMode: value' ) );
+  for ( const mode of [ 'organized', 'participating' ] ) {
+    assert.ok( source.includes( `value: '${ mode }'` ) );
+  }
+} );
+
 check( 'order values are complete', () => {
   assert.ok( source.includes( "value: 'ASC'" ) );
   assert.ok( source.includes( "value: 'DESC'" ) );

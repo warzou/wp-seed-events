@@ -18,12 +18,14 @@ assert.strictEqual(metadata.folder, 'wp-seed-events');
 assert.strictEqual(metadata.title, 'WP Seed Events — Collection d’occurrences');
 assert.strictEqual(defaults.status, 'upcoming');
 assert.strictEqual(defaults.pinned, 'all');
+assert.strictEqual(defaults.organization_mode, 'all');
+assert.deepStrictEqual(Object.keys(items.organizationMode.component.props.options), ['all', 'organized', 'participating']);
 assert.strictEqual(defaults.include_cancelled, 'off');
 assert.strictEqual(defaults.page, 1);
 assert.strictEqual(defaults.per_page, 20);
 
 [
-  'event_id', 'type', 'status', 'pinned',
+  'event_id', 'type', 'status', 'pinned', 'organization_mode',
   'include_cancelled', 'from', 'to', 'order', 'page', 'per_page',
   'collection_instance_id', 'show_event_title', 'show_event_type', 'show_event_status',
   'show_event_pinned', 'show_start_date', 'show_end_date', 'show_start_time',

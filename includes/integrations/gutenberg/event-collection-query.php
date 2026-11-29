@@ -6,6 +6,7 @@
  */
 
 defined( 'ABSPATH' ) || exit;
+require_once dirname( __DIR__, 2 ) . '/public/organization.php';
 
 function wp_seed_events_gutenberg_collection_namespace() {
 	return 'wp-seed-events/event-collection';
@@ -51,6 +52,7 @@ function wp_seed_events_gutenberg_collection_settings( $source ) {
 		'type'   => sanitize_title( (string) ( $source['wpSeedEventsType'] ?? '' ) ),
 		'status' => $status,
 		'pinned' => $pinned,
+		'organization_mode' => wp_seed_events_normalize_organization_mode( $source['wpSeedEventsOrganizationMode'] ?? 'all', 'all' ),
 		'order'  => $order,
 	);
 }
@@ -156,6 +158,11 @@ function wp_seed_events_gutenberg_collection_rest_params( $params ) {
 		'type'        => 'string',
 		'enum'        => array( 'all', 'only' ),
 	);
+	$params['wpSeedEventsOrganizationMode'] = array(
+		'description' => 'Filter by the organization mode of the event.',
+		'type'        => 'string',
+		'enum'        => array( 'all', 'organized', 'participating' ),
+	);
 	$params['wpSeedEventsOrder']      = array(
 		'description' => 'Order the canonical business date.',
 		'type'        => 'string',
@@ -181,7 +188,7 @@ add_filter( 'rest_wp_seed_event_collection_params', 'wp_seed_events_gutenberg_co
 function wp_seed_events_gutenberg_filter_collection_rest_query( $query_args, $request ) {
 	$source = array();
 
-	foreach ( array( 'wpSeedEventsCollection', 'wpSeedEventsType', 'wpSeedEventsStatus', 'wpSeedEventsPinned', 'wpSeedEventsOrder', 'wpSeedEventsOrderBy' ) as $key ) {
+	foreach ( array( 'wpSeedEventsCollection', 'wpSeedEventsType', 'wpSeedEventsStatus', 'wpSeedEventsPinned', 'wpSeedEventsOrganizationMode', 'wpSeedEventsOrder', 'wpSeedEventsOrderBy' ) as $key ) {
 		$source[ $key ] = $request->get_param( $key );
 	}
 

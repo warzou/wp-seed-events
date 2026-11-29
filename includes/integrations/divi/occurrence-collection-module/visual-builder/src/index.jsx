@@ -27,6 +27,7 @@ export const normalizeOptions = (attrs) => {
   const values = { ...defaults, ...getValues(attrs) };
   const statuses = ['upcoming', 'past', 'all'];
   const pinned = ['all', 'only'];
+  const organizationModes = ['all', 'organized', 'participating'];
   const orders = ['upcoming', 'chronological', 'chronological_desc'];
   const toggles = [
     'include_cancelled', 'show_event_title', 'show_event_type', 'show_event_status',
@@ -37,6 +38,7 @@ export const normalizeOptions = (attrs) => {
     ...values,
     status: statuses.includes(values.status) ? values.status : 'upcoming',
     pinned: pinned.includes(values.pinned) ? values.pinned : 'all',
+    organization_mode: organizationModes.includes(values.organization_mode) ? values.organization_mode : 'all',
     order: orders.includes(values.order) ? values.order : 'chronological',
     event_id: Math.max(0, Number.parseInt(values.event_id, 10) || 0),
     type: scalar(values.type),
