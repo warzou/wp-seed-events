@@ -132,7 +132,7 @@ foreach ( $expected as $field => $value ) {
 
 occurrence_context_assert( '' === wp_seed_events_occurrence_context_value( 'event_title' ), 'No context is empty.' );
 occurrence_context_assert( '' === wp_seed_events_occurrence_context_value( 'unknown', $context_a ), 'Unknown field is empty.' );
-occurrence_context_assert( 13 === count( wp_seed_events_occurrence_dynamic_data_fields() ), 'Thirteen canonical fields.' );
+occurrence_context_assert( 14 === count( wp_seed_events_occurrence_dynamic_data_fields() ) && isset( wp_seed_events_occurrence_dynamic_data_fields()['organization_mode'] ), 'Canonical fields include organization mode.' );
 
 $block = new WP_Block( array(), array( 'wpSeedEvents/occurrence' => $context_b ) );
 occurrence_context_assert(

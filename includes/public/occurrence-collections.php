@@ -6,6 +6,7 @@
  */
 
 defined( 'ABSPATH' ) || exit;
+require_once __DIR__ . '/organization.php';
 
 function wp_seed_events_occurrence_collection_error( $code, $message, $status = 400 ) {
 	return new WP_Error( $code, $message, array( 'status' => absint( $status ) ) );
@@ -69,6 +70,7 @@ function wp_seed_events_occurrence_collection_normalize_args( $raw_args = array(
 			'type'              => '',
 			'status'            => 'upcoming',
 			'pinned'            => 'all',
+			'organization_mode' => 'all',
 			'include_cancelled' => false,
 			'from'              => '',
 			'to'                => '',
@@ -116,6 +118,15 @@ function wp_seed_events_occurrence_collection_normalize_args( $raw_args = array(
 		return wp_seed_events_occurrence_collection_error(
 			'wp_seed_events_occurrence_collection_invalid_pinned',
 			'Pinned must be all or only.'
+		);
+	}
+
+	$organization_mode = wp_seed_events_normalize_organization_mode( $args['organization_mode'], 'all' );
+
+	if ( 'all' === $organization_mode && 'all' !== $args['organization_mode'] ) {
+		return wp_seed_events_occurrence_collection_error(
+			'wp_seed_events_occurrence_collection_invalid_organization_mode',
+			'Organization mode must be all, organized or participating.'
 		);
 	}
 
@@ -175,6 +186,7 @@ function wp_seed_events_occurrence_collection_normalize_args( $raw_args = array(
 		'type_keys'         => $type_keys,
 		'status'            => $status,
 		'pinned'            => $pinned,
+		'organization_mode' => $organization_mode,
 		'include_cancelled' => $include_cancelled,
 		'from'              => $from,
 		'to'                => $to,
@@ -190,6 +202,7 @@ function wp_seed_events_occurrence_collection_public_args( $args ) {
 		'type'              => $args['type'],
 		'status'            => $args['status'],
 		'pinned'            => $args['pinned'],
+		'organization_mode' => $args['organization_mode'],
 		'include_cancelled' => $args['include_cancelled'],
 		'from'              => $args['from'],
 		'to'                => $args['to'],
@@ -274,6 +287,7 @@ function wp_seed_events_occurrence_collection_item( $row, $event ) {
 		'event_slug'          => sanitize_title( (string) $event->post_name ),
 		'event_type'          => sanitize_key( (string) ( $row['event_type'] ?? '' ) ),
 		'event_status'        => sanitize_key( (string) $event->post_status ),
+		'organization_mode'   => wp_seed_events_get_event_organization_mode( $event->ID ),
 		'is_pinned'           => ! empty( $row['is_pinned'] ),
 		'occurrence_uid'      => sanitize_text_field( (string) ( $row['occurrence_uid'] ?? '' ) ),
 		'occurrence_index'    => max( 0, (int) ( $row['occurrence_index'] ?? 0 ) ),
@@ -344,7 +358,12 @@ function wp_seed_events_query_fallback_occurrence_collection( $args ) {
 	$rows = array();
 
 	foreach ( is_array( $event_ids ) ? $event_ids : array() as $event_id ) {
-		$event_id   = absint( $event_id );
+		$event_id = absint( $event_id );
+
+		if ( 'all' !== $args['organization_mode'] && $args['organization_mode'] !== wp_seed_events_get_event_organization_mode( $event_id ) ) {
+			continue;
+		}
+
 		$event_rows = wp_seed_events_get_occurrence_projection_rows( $event_id, false );
 
 		if ( is_wp_error( $event_rows ) ) {
@@ -408,6 +427,12 @@ function wp_seed_events_occurrence_collection_sql_parts( $args ) {
 				AND type_meta.meta_value IN ({$placeholders})
 		)";
 		$params       = array_merge( $params, $args['type_keys'] );
+	}
+
+	$organization_sql = wp_seed_events_event_organization_sql( $args['organization_mode'] );
+
+	if ( '' !== $organization_sql ) {
+		$where[] = $organization_sql;
 	}
 
 	$now = current_time( 'Y-m-d H:i' );
@@ -527,6 +552,7 @@ function wp_seed_events_occurrence_collection_rest_args() {
 		'type'              => array( 'type' => 'string' ),
 		'status'            => array( 'type' => 'string', 'default' => 'upcoming', 'enum' => array( 'upcoming', 'past', 'all' ) ),
 		'pinned'            => array( 'type' => array( 'boolean', 'string' ), 'default' => 'all' ),
+		'organization_mode' => array( 'type' => 'string', 'default' => 'all', 'enum' => array( 'all', 'organized', 'participating' ) ),
 		'include_cancelled' => array( 'type' => 'boolean', 'default' => false ),
 		'from'              => array( 'type' => 'string' ),
 		'to'                => array( 'type' => 'string' ),
@@ -548,6 +574,7 @@ function wp_seed_events_occurrence_collection_rest_item_schema() {
 			'event_slug'         => array( 'type' => 'string' ),
 			'event_type'         => array( 'type' => 'string' ),
 			'event_status'       => array( 'type' => 'string' ),
+			'organization_mode'  => array( 'type' => 'string', 'enum' => array( 'organized', 'participating' ) ),
 			'is_pinned'          => array( 'type' => 'boolean' ),
 			'occurrence_uid'     => array( 'type' => 'string' ),
 			'occurrence_index'   => array( 'type' => 'integer' ),

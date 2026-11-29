@@ -6,6 +6,7 @@
  */
 
 defined( 'ABSPATH' ) || exit;
+require_once __DIR__ . '/organization.php';
 
 /**
  * Collapse historical contact role names to the single canonical role.
@@ -157,6 +158,7 @@ function wp_seed_events_get_event_data( $event_id ) {
 		'secondary_types'   => $type_data['secondary_types'],
 		'all_types'         => $type_data['all_types'],
 		'is_pinned'         => $is_pinned,
+		'organization_mode' => wp_seed_events_get_event_organization_mode( $event_id ),
 		'programming_status'        => $programming['status'],
 		'programming_text'          => $programming['text'],
 		'programming_visible_until' => $programming['visible_until'],

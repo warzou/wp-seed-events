@@ -6,6 +6,7 @@
  */
 
 defined( 'ABSPATH' ) || exit;
+require_once __DIR__ . '/organization.php';
 
 add_action( 'save_post_wp_seed_event', 'wp_seed_events_dynamic_data_invalidate_event_cache', 100 );
 add_action( 'added_post_meta', 'wp_seed_events_dynamic_data_invalidate_description_meta_cache', 10, 3 );
@@ -31,6 +32,12 @@ function wp_seed_events_dynamic_data_fields() {
 			'label'       => 'Statut',
 			'type'        => 'text',
 			'description' => 'Statut metier public de l\'evenement.',
+		),
+		'organization_mode' => array(
+			'key'         => 'organization_mode',
+			'label'       => 'Mode d’organisation',
+			'type'        => 'text',
+			'description' => 'Valeur de l’événement courant (organized ou participating).',
 		),
 		'programming_status' => array(
 			'key'         => 'programming_status',
@@ -161,6 +168,7 @@ function wp_seed_events_dynamic_data_fields() {
 		'types'                          => 'plain_text',
 		'status'                         => 'plain_text',
 		'programming_status'             => 'plain_text',
+		'organization_mode'              => 'plain_text',
 		'programming_text'               => 'multiline_text',
 		'next_date'                      => 'plain_text',
 		'next_time'                      => 'plain_text',
@@ -255,6 +263,7 @@ function wp_seed_events_dynamic_data_invalidate_description_meta_cache( $meta_id
 				'_wp_seed_event_illustration_ids',
 				'_thumbnail_id',
 				WP_SEED_EVENTS_SHORT_DESCRIPTION_META_KEY,
+				WP_SEED_EVENTS_ORGANIZATION_MODE_META_KEY,
 				WP_SEED_EVENTS_PROGRAMMING_STATUS_META_KEY,
 				WP_SEED_EVENTS_PROGRAMMING_TEXT_META_KEY,
 				WP_SEED_EVENTS_PROGRAMMING_VISIBLE_UNTIL_META_KEY,
@@ -403,6 +412,8 @@ function wp_seed_events_dynamic_data_get_value( $field, $event_id = 0, $context 
 			return empty( $event['types'] ) || ! is_array( $event['types'] ) ? '' : implode( ', ', array_map( 'wp_strip_all_tags', $event['types'] ) );
 		case 'status':
 			return wp_seed_events_public_event_status_label( $event['lifecycle'] ?? '' );
+		case 'organization_mode':
+			return $event['organization_mode'] ?? '';
 		case 'programming_status':
 			return wp_seed_events_programming_status_label( $event['programming_status'] ?? '' );
 		case 'programming_text':

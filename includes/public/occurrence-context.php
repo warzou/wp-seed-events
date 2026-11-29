@@ -121,6 +121,7 @@ function wp_seed_events_occurrence_dynamic_data_fields() {
 		'event_type'               => 'Type d’événement',
 		'event_status'             => 'Statut de l’événement',
 		'event_is_pinned'          => 'Événement épinglé',
+		'organization_mode'       => 'Mode d’organisation de l’événement',
 		'occurrence_uid'           => 'Identifiant de l’occurrence',
 		'occurrence_start'         => 'Début canonique de l’occurrence',
 		'occurrence_end'           => 'Fin canonique de l’occurrence',
@@ -165,6 +166,8 @@ function wp_seed_events_occurrence_context_value( $field, $context = null ) {
 			return sanitize_key( (string) ( $item['event_type'] ?? '' ) );
 		case 'event_status':
 			return sanitize_key( (string) ( $item['event_status'] ?? '' ) );
+		case 'organization_mode':
+			return (string) ( $item['organization_mode'] ?? '' );
 		case 'event_is_pinned':
 			return empty( $item['is_pinned'] ) ? '0' : '1';
 		case 'occurrence_uid':

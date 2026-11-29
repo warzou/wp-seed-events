@@ -6,6 +6,7 @@
  */
 
 defined( 'ABSPATH' ) || exit;
+require_once __DIR__ . '/organization.php';
 
 /**
  * Query a deterministic public event collection.
@@ -41,6 +42,7 @@ function wp_seed_events_query_legacy_event_collection( $args = array() ) {
 			'status'          => 'upcoming',
 			'type'            => '',
 			'pinned'          => 'all',
+			'organization_mode' => 'all',
 			'pinned_priority' => 'first',
 			'order'           => '',
 		)
@@ -48,6 +50,7 @@ function wp_seed_events_query_legacy_event_collection( $args = array() ) {
 
 	$status          = wp_seed_events_public_collection_status( $args['status'] );
 	$pinned          = wp_seed_events_public_collection_pinned( $args['pinned'] );
+	$organization_mode = wp_seed_events_normalize_organization_mode( $args['organization_mode'], 'all' );
 	$pinned_priority = wp_seed_events_public_collection_pinned_priority( $args['pinned_priority'] );
 	$type            = sanitize_title( (string) $args['type'] );
 	$order           = wp_seed_events_public_collection_order( $args['order'], $status );
@@ -71,6 +74,10 @@ function wp_seed_events_query_legacy_event_collection( $args = array() ) {
 		$event_id = absint( $event_id );
 
 		if ( ! wp_seed_events_public_collection_event_matches_type( $event_id, $type ) ) {
+			continue;
+		}
+
+		if ( 'all' !== $organization_mode && $organization_mode !== wp_seed_events_get_event_organization_mode( $event_id ) ) {
 			continue;
 		}
 
@@ -173,6 +180,7 @@ function wp_seed_events_query_legacy_event_collection( $args = array() ) {
 			'type'            => $type,
 			'status'          => $status,
 			'pinned'          => $pinned,
+			'organization_mode' => $organization_mode,
 			'pinned_priority' => $pinned_priority,
 			'order'           => $order,
 		),
@@ -224,6 +232,7 @@ function wp_seed_events_public_collection_normalize_args( $args = array() ) {
 			'status'          => 'upcoming',
 			'type'            => '',
 			'pinned'          => 'all',
+			'organization_mode' => 'all',
 			'pinned_priority' => 'first',
 			'order'           => '',
 		)
@@ -231,6 +240,7 @@ function wp_seed_events_public_collection_normalize_args( $args = array() ) {
 
 	$args['status']          = wp_seed_events_public_collection_status( $args['status'] );
 	$args['pinned']          = wp_seed_events_public_collection_pinned( $args['pinned'] );
+	$args['organization_mode'] = wp_seed_events_normalize_organization_mode( $args['organization_mode'], 'all' );
 	$args['pinned_priority'] = wp_seed_events_public_collection_pinned_priority( $args['pinned_priority'] );
 	$args['type']            = sanitize_title( (string) $args['type'] );
 	$args['order']           = wp_seed_events_public_collection_order( $args['order'], $args['status'] );
@@ -253,6 +263,7 @@ function wp_seed_events_public_collection_empty_result( $args ) {
 			'type'            => $args['type'],
 			'status'          => $args['status'],
 			'pinned'          => $args['pinned'],
+			'organization_mode' => $args['organization_mode'],
 			'pinned_priority' => $args['pinned_priority'],
 			'order'           => $args['order'],
 		),
@@ -328,6 +339,12 @@ function wp_seed_events_query_indexed_event_collection( $raw_args, $hydrate = tr
 
 	if ( 'only' === $args['pinned'] ) {
 		$where .= ' AND pinned_meta.post_id IS NOT NULL';
+	}
+
+	$organization_sql = wp_seed_events_event_organization_sql( $args['organization_mode'] );
+
+	if ( '' !== $organization_sql ) {
+		$where .= ' AND ' . $organization_sql;
 	}
 
 	$programming_status_sql = "COALESCE(NULLIF(programming_meta.meta_value, ''), 'scheduled')";
@@ -420,6 +437,7 @@ function wp_seed_events_query_indexed_event_collection( $raw_args, $hydrate = tr
 			'type'            => $args['type'],
 			'status'          => $args['status'],
 			'pinned'          => $args['pinned'],
+			'organization_mode' => $args['organization_mode'],
 			'pinned_priority' => $args['pinned_priority'],
 			'order'           => $args['order'],
 		),

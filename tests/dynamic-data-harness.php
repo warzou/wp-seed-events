@@ -171,6 +171,7 @@ function d0_event( $event_id, $title = '' ) {
 		'title'              => $title,
 		'types'              => array( 'Atelier', 'Stage' ),
 		'lifecycle'          => 'upcoming',
+		'organization_mode'  => 'organized',
 		'programming_status' => 'scheduled',
 		'programming_text'   => '',
 		'next_date_value'    => 'Next ' . (string) $event_id,
@@ -248,6 +249,8 @@ function d0_uncached_value( $field, $event_id ) {
 			return empty( $event['types'] ) || ! is_array( $event['types'] ) ? '' : implode( ', ', array_map( 'wp_strip_all_tags', $event['types'] ) );
 		case 'status':
 			return wp_seed_events_public_event_status_label( $event['lifecycle'] ?? '' );
+		case 'organization_mode':
+			return $event['organization_mode'] ?? '';
 		case 'programming_status':
 			return wp_seed_events_programming_status_label( $event['programming_status'] ?? '' );
 		case 'programming_text':
@@ -464,7 +467,7 @@ d0_case( 'programming Dynamic Data exposes status and multiline text only', func
 
 d0_case( 'registry declares the exact D3 keys once', function () {
 	$expected = array(
-		'title', 'types', 'status', 'programming_status', 'programming_text', 'next_date', 'next_time', 'display_date', 'display_time',
+		'title', 'types', 'status', 'organization_mode', 'programming_status', 'programming_text', 'next_date', 'next_time', 'display_date', 'display_time',
 		'place', 'place_address', 'contact', 'description', 'excerpt', 'description_excerpt', 'practical_info',
 		'event_documents', 'event_documents_count', 'event_document_filename', 'event_document_display_name', 'url', 'place_url', 'event_document_url', 'calendar_all_occurrences_url',
 		'communication_visual',
@@ -852,6 +855,7 @@ d0_case( 'guard event Query Loop exposes every text binding', function () {
 	}
 	d0_assert( array(
 		'title' => 'Loop', 'types' => 'Atelier, Stage', 'status' => 'À venir',
+		'organization_mode' => 'organized',
 		'programming_status' => 'Programmé', 'programming_text' => '', 'next_date' => 'Next 306',
 		'next_time' => '10:00', 'display_date' => 'Display 306', 'display_time' => '10:00 - 12:00',
 		'place' => 'Place 306', 'place_address' => 'Address 306',

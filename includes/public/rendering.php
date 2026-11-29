@@ -471,6 +471,7 @@ function wp_seed_events_event_collection_shortcode( $atts ) {
 			'status' => 'upcoming',
 			'type'   => '',
 			'pinned' => 'all',
+			'organization_mode' => 'all',
 			'order'  => '',
 		),
 		$atts,

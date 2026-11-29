@@ -141,13 +141,14 @@ preview_assert(
 	'Preview schema and field allowlist differ.'
 );
 preview_assert(
-	array( 'types', 'status', 'programming_status', 'programming_text', 'display_date', 'place', 'contact', 'excerpt', 'description_excerpt', 'url', 'calendar_all_occurrences_url' ) === wp_seed_events_gutenberg_block_binding_preview_fields(),
+	array( 'types', 'status', 'organization_mode', 'programming_status', 'programming_text', 'display_date', 'place', 'contact', 'excerpt', 'description_excerpt', 'url', 'calendar_all_occurrences_url' ) === wp_seed_events_gutenberg_block_binding_preview_fields(),
 	'Preview field allowlist differs.'
 );
 
 $GLOBALS['preview_values'][914] = array(
 	'types'        => 'Atelier',
 	'status'       => 'À venir',
+	'organization_mode' => 'participating',
 	'programming_status' => '',
 	'programming_text' => '',
 	'display_date' => 'Vendredi 31 juillet 2026',
