@@ -83,6 +83,9 @@ check(fields.wpSeedEventPinned.component.props.options.exclude_featured.label.in
 check(fields.wpSeedEventPinnedPriority.label === 'Priorité des épinglés', 'pinned priority label differs');
 check(fields.wpSeedEventPinnedPriority.component.props.defaultValue === 'first', 'historical pinned-first default changed');
 check(Object.keys(fields.wpSeedEventPinnedPriority.component.props.options).join(',') === 'first,none', 'pinned priority choices differ');
+check(fields.wpSeedEventOrganizationMode.component.name === 'divi/select', 'organization control is not a Divi select');
+check(fields.wpSeedEventOrganizationMode.defaultAttr.desktop.value === 'all', 'historical default organization changed');
+check(Object.keys(fields.wpSeedEventOrganizationMode.component.props.options).join(',') === 'all,organized,participating', 'organization choices differ');
 check(fields.wpSeedEventEmptyBehavior.label === 'Si aucun événement n’est trouvé', 'empty behavior label differs');
 check(fields.wpSeedEventEmptyBehavior.component.props.defaultValue === 'divi_default', 'missing behavior does not preserve Divi output');
 check(Object.keys(fields.wpSeedEventEmptyBehavior.component.props.options).join(',') === 'hide,custom_message,divi_default', 'empty behavior choices differ');
@@ -95,6 +98,7 @@ const expectedFieldOrder = [
 	'wpSeedEventTypes',
 	'wpSeedEventPinned',
 	'wpSeedEventPinnedPriority',
+	'wpSeedEventOrganizationMode',
 	'wpSeedEventEmptyBehavior',
 	'wpSeedEventEmptyMessage',
 	'includePostWithSpecificTerms',
@@ -201,6 +205,7 @@ const attrs = {
 						}],
 						wpSeedEventPinned: 'exclude_featured',
 						wpSeedEventPinnedPriority: 'none',
+						wpSeedEventOrganizationMode: 'organized',
 						wpSeedEventEmptyBehavior: 'custom_message',
 						wpSeedEventEmptyMessage: '<b>Aucun événement</b>',
 					},
@@ -216,6 +221,7 @@ check(filteredParams === params, 'query params object was replaced');
 check(params.get('wp_seed_event_types') === '11,12', 'multiple type IDs differ');
 check(params.get('wp_seed_event_pinned') === 'exclude_featured', 'pinned value differs');
 check(params.get('wp_seed_event_pinned_priority') === 'none', 'pinned priority differs');
+check(params.get('wp_seed_event_organization_mode') === 'organized', 'organization selection differs');
 check(params.get('wp_seed_event_empty_behavior') === 'custom_message', 'empty behavior differs');
 check(params.get('wp_seed_event_empty_message') === '<b>Aucun événement</b>', 'empty message differs');
 check(
@@ -239,6 +245,7 @@ adapter.createQueryParamsFilter()(ordinaryParams, {
 check(!ordinaryParams.has('wp_seed_event_types'), 'ordinary query received event types');
 check(!ordinaryParams.has('wp_seed_event_pinned'), 'ordinary query received pinned state');
 check(!ordinaryParams.has('wp_seed_event_pinned_priority'), 'ordinary query received pinned priority');
+check(!ordinaryParams.has('wp_seed_event_organization_mode'), 'ordinary query received organization');
 check(!ordinaryParams.has('wp_seed_event_empty_behavior'), 'ordinary query received empty behavior');
 check(!ordinaryParams.has('wp_seed_event_empty_message'), 'ordinary query received empty message');
 
@@ -246,8 +253,26 @@ const untouchedEventLoop = adapter.migrateLoopValues(eventLoop, nativeFields.inc
 check(!Object.prototype.hasOwnProperty.call(untouchedEventLoop, 'wpSeedEventTypes'), 'new event loop received automatic types');
 check(!Object.prototype.hasOwnProperty.call(untouchedEventLoop, 'wpSeedEventPinned'), 'new event loop received automatic featured state');
 check(!Object.prototype.hasOwnProperty.call(untouchedEventLoop, 'wpSeedEventPinnedPriority'), 'existing event loop received an implicit pinned priority');
+check(!Object.prototype.hasOwnProperty.call(untouchedEventLoop, 'wpSeedEventOrganizationMode'), 'existing event loop received an implicit organization filter');
 check(!Object.prototype.hasOwnProperty.call(untouchedEventLoop, 'wpSeedEventEmptyBehavior'), 'existing loop received an implicit empty behavior');
 check(!Object.prototype.hasOwnProperty.call(untouchedEventLoop, 'wpSeedEventEmptyMessage'), 'existing loop received an implicit empty message');
+
+const legacyOrganization = {
+	...eventLoop,
+	metaQuery: [{ metaKey: 'wp_seed_events_organization_mode', metaValue: 'participating' }],
+};
+const legacyOrganizationFields = fieldsFilter(nativeFields, { attrName: 'module.advanced.loop', loopValues: legacyOrganization });
+check(legacyOrganizationFields.wpSeedEventOrganizationMode.defaultAttr.desktop.value === 'participating', 'legacy organization is not shown in the UI');
+const organizationAttrs = JSON.parse(JSON.stringify(attrs));
+for (const [loop, expected] of [
+	[legacyOrganization, 'participating'],
+	[{ ...legacyOrganization, wpSeedEventOrganizationMode: 'all' }, 'all'],
+	[{ ...eventLoop, wpSeedEventOrganizationMode: ['organized'] }, 'all'],
+]) {
+	organizationAttrs.module.advanced.loop.desktop.value = loop;
+	const preview = adapter.createQueryParamsFilter()(new URLSearchParams(), organizationAttrs, 'mode-test', 'post_types');
+	check(preview.get('wp_seed_event_organization_mode') === expected, 'organization preview disagrees with the saved selection');
+}
 
 const savedCustomLoop = adapter.migrateLoopValues({
 	...eventLoop,

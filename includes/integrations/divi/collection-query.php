@@ -17,9 +17,10 @@ defined( 'ABSPATH' ) || exit;
  */
 function wp_seed_events_divi_collection_virtual_fields() {
 	return array(
-		'wp_seed_events_type'   => 'type',
-		'wp_seed_events_status' => 'status',
-		'wp_seed_events_pinned' => 'pinned',
+		'wp_seed_events_type'              => 'type',
+		'wp_seed_events_status'            => 'status',
+		'wp_seed_events_pinned'            => 'pinned',
+		'wp_seed_events_organization_mode' => 'organization_mode',
 	);
 }
 
@@ -43,6 +44,8 @@ function wp_seed_events_divi_collection_controls_from_loop_values( $loop_values 
 		'pinned'                 => (string) ( $loop_values['wpSeedEventPinned'] ?? 'all' ),
 		'pinned_priority_present' => array_key_exists( 'wpSeedEventPinnedPriority', $loop_values ),
 		'pinned_priority'         => (string) ( $loop_values['wpSeedEventPinnedPriority'] ?? 'first' ),
+		'organization_mode_present' => array_key_exists( 'wpSeedEventOrganizationMode', $loop_values ),
+		'organization_mode'         => $loop_values['wpSeedEventOrganizationMode'] ?? 'all',
 		'empty_behavior_present' => array_key_exists( 'wpSeedEventEmptyBehavior', $loop_values ),
 		'empty_behavior'         => (string) ( $loop_values['wpSeedEventEmptyBehavior'] ?? 'divi_default' ),
 		'empty_message_present'  => array_key_exists( 'wpSeedEventEmptyMessage', $loop_values ),
@@ -78,6 +81,8 @@ function wp_seed_events_divi_collection_controls_from_rest_params( $params ) {
 		'pinned'                 => (string) ( $params['wp_seed_event_pinned'] ?? 'all' ),
 		'pinned_priority_present' => array_key_exists( 'wp_seed_event_pinned_priority', $params ),
 		'pinned_priority'         => (string) ( $params['wp_seed_event_pinned_priority'] ?? 'first' ),
+		'organization_mode_present' => array_key_exists( 'wp_seed_event_organization_mode', $params ),
+		'organization_mode'         => $params['wp_seed_event_organization_mode'] ?? 'all',
 		'empty_behavior_present' => array_key_exists( 'wp_seed_event_empty_behavior', $params ),
 		'empty_behavior'         => (string) ( $params['wp_seed_event_empty_behavior'] ?? 'divi_default' ),
 		'empty_message_present'  => array_key_exists( 'wp_seed_event_empty_message', $params ),
@@ -654,10 +659,11 @@ function wp_seed_events_divi_apply_collection_query( $query_args, $requested_ord
 	}
 
 	$options = array(
-		'type'            => '',
-		'status'          => 'all',
-		'pinned'          => 'all',
-		'pinned_priority' => 'first',
+		'type'              => '',
+		'status'            => 'all',
+		'pinned'            => 'all',
+		'pinned_priority'   => 'first',
+		'organization_mode' => 'all',
 	);
 	$found   = false;
 
@@ -685,6 +691,13 @@ function wp_seed_events_divi_apply_collection_query( $query_args, $requested_ord
 		$options['pinned_priority'] = (string) ( $controls['pinned_priority'] ?? 'first' );
 	}
 
+	// The dedicated field takes precedence over the virtual clause used by existing recipes.
+	$organization_mode = ! empty( $controls['organization_mode_present'] )
+		? ( $controls['organization_mode'] ?? 'all' )
+		: $options['organization_mode'];
+	$options['organization_mode'] = wp_seed_events_normalize_organization_mode( $organization_mode, 'all' );
+	$found = $found || 'all' !== $options['organization_mode'];
+
 	$query_args = wp_seed_events_divi_apply_taxonomy_controls( $query_args, $controls );
 
 	$orderby          = sanitize_key( '' !== $requested_orderby ? $requested_orderby : ( $query_args['orderby'] ?? '' ) );
@@ -709,12 +722,13 @@ function wp_seed_events_divi_apply_collection_query( $query_args, $requested_ord
 
 	$result = wp_seed_events_query_event_collection(
 		array(
-			'type'            => $options['type'],
-			'status'          => $options['status'],
-			'pinned'          => $options['pinned'],
-			'pinned_priority' => $options['pinned_priority'],
-			'order'           => $query_args['order'] ?? 'ASC',
-			'per_page'        => -1,
+			'type'              => $options['type'],
+			'status'            => $options['status'],
+			'pinned'            => $options['pinned'],
+			'pinned_priority'   => $options['pinned_priority'],
+			'organization_mode' => $options['organization_mode'],
+			'order'             => $query_args['order'] ?? 'ASC',
+			'per_page'          => -1,
 		)
 	);
 

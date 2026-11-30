@@ -22,10 +22,16 @@
 	const MANAGED_TAXONOMIES = [TYPE_TAXONOMY, FLAG_TAXONOMY];
 	const EMPTY_BEHAVIOR_DEFAULT = 'divi_default';
 	const EMPTY_MESSAGE_DEFAULT = 'Aucun événement à venir pour le moment.';
+	const ORGANIZATION_OPTIONS = {
+		all: { label: 'Tous' },
+		organized: { label: 'Organisés par nous' },
+		participating: { label: 'Nous participons' },
+	};
 	const EVENT_FIELD_NAMES = [
 		'wpSeedEventTypes',
 		'wpSeedEventPinned',
 		'wpSeedEventPinnedPriority',
+		'wpSeedEventOrganizationMode',
 		'wpSeedEventEmptyBehavior',
 		'wpSeedEventEmptyMessage',
 	];
@@ -166,6 +172,15 @@
 		const include = splitNativeSelection(loopValues.includePostWithSpecificTerms, options);
 		const exclude = splitNativeSelection(loopValues.excludePostWithSpecificTerms, options);
 
+		if (!Object.prototype.hasOwnProperty.call(loopValues, 'wpSeedEventOrganizationMode')) {
+			const clauses = toPlain(loopValues.metaQuery);
+			for (const clause of Object.values(clauses || {})) {
+				if ((clause?.metaKey ?? clause?.key) === 'wp_seed_events_organization_mode') {
+					loopValues.wpSeedEventOrganizationMode = clause.metaValue ?? clause.value;
+				}
+			}
+		}
+
 		if (!Object.prototype.hasOwnProperty.call(loopValues, 'wpSeedEventTypes') && include.types.length > 0) {
 			loopValues.wpSeedEventTypes = categorizedTypes(include.types, options);
 		}
@@ -223,6 +238,7 @@
 		const nativeTypeField = fields.includePostWithSpecificTerms;
 		const nativeProps = nativeTypeField.component?.props || {};
 		const migrated = migrateLoopValues(context.loopValues, nativeProps.options);
+		const organizationMode = normalizeOrganizationMode(migrated.wpSeedEventOrganizationMode);
 		const nativeUnmanagedProps = {
 			...nativeProps,
 			options: unmanagedOptions(nativeProps),
@@ -324,6 +340,25 @@
 					},
 				},
 			},
+			wpSeedEventOrganizationMode: {
+				attrName: context.attrName,
+				subName: 'wpSeedEventOrganizationMode',
+				label: 'Organisation des événements',
+				render: true,
+				visible: true,
+				defaultAttr: { desktop: { value: organizationMode } },
+				features: {
+					dynamicContent: false,
+					hover: false,
+					responsive: false,
+					sticky: false,
+				},
+				component: {
+					type: 'field',
+					name: 'divi/select',
+					props: { defaultValue: organizationMode, options: ORGANIZATION_OPTIONS },
+				},
+			},
 			wpSeedEventEmptyBehavior: {
 				attrName: context.attrName,
 				subName: 'wpSeedEventEmptyBehavior',
@@ -399,6 +434,10 @@
 		return [...new Set(values)];
 	};
 
+	const normalizeOrganizationMode = (mode) => (
+		typeof mode === 'string' && Object.prototype.hasOwnProperty.call(ORGANIZATION_OPTIONS, mode) ? mode : 'all'
+	);
+
 	const createQueryParamsFilter = () => (params, attrs, moduleId, queryType) => {
 		const loopValues = migrateLoopValues(getLoopValues(attrs));
 
@@ -418,6 +457,10 @@
 
 		if (Object.prototype.hasOwnProperty.call(loopValues, 'wpSeedEventPinnedPriority')) {
 			params.set('wp_seed_event_pinned_priority', String(loopValues.wpSeedEventPinnedPriority || 'first'));
+		}
+
+		if (Object.prototype.hasOwnProperty.call(loopValues, 'wpSeedEventOrganizationMode')) {
+			params.set('wp_seed_event_organization_mode', normalizeOrganizationMode(loopValues.wpSeedEventOrganizationMode));
 		}
 
 		if (Object.prototype.hasOwnProperty.call(loopValues, 'wpSeedEventEmptyBehavior')) {

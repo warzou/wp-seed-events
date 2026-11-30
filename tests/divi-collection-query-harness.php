@@ -122,9 +122,18 @@ function wp_seed_events_query_event_collection( $args ) {
 		':all:all'             => array( 7, 9, 3, 2, 5, 11, 20 ),
 	);
 
-	return array( 'ids' => $map[ $key ] ?? array() );
+	$ids = $map[ $key ] ?? array();
+	$modes = array( 7 => 'participating', 2 => 'organized', 5 => 'participating', 9 => 'organized', 3 => 'participating' );
+	if ( 'all' !== $args['organization_mode'] ) {
+		$ids = array_values( array_filter( $ids, static function ( $id ) use ( $args, $modes ) {
+			return $args['organization_mode'] === ( $modes[ $id ] ?? 'organized' );
+		} ) );
+	}
+
+	return array( 'ids' => $ids );
 }
 
+require dirname( __DIR__ ) . '/includes/public/organization.php';
 require dirname( __DIR__ ) . '/includes/integrations/divi/collection-query.php';
 
 function divi_collection_assert( $condition, $message ) {
@@ -222,6 +231,41 @@ divi_collection_case( 'type status and pinned are combined', function () {
 	divi_collection_assert( array( 7 ) === $args['post__in'], 'Combined selection differs.' );
 	$call = end( $GLOBALS['divi_collection_calls'] );
 	divi_collection_assert( 'atelier' === $call['type'] && 'all' === $call['status'] && 'only' === $call['pinned'], 'Canonical options differ.' );
+} );
+
+divi_collection_case( 'all three organization settings match between the frontend and REST', function () {
+	$query = divi_collection_query( 'upcoming' );
+	$expected = array( 'all' => array( 7, 2, 5 ), 'organized' => array( 2 ), 'participating' => array( 7, 5 ) );
+	foreach ( $expected as $mode => $ids ) {
+		$attrs = array( 'module' => array( 'advanced' => array( 'loop' => array( 'desktop' => array( 'value' => array(
+			'wpSeedEventOrganizationMode' => $mode,
+		) ) ) ) ) );
+		$frontend = wp_seed_events_divi_filter_collection_loop_data( array( 'query_args' => $query ), $attrs )['query_args'];
+		$rest = wp_seed_events_divi_filter_collection_rest_query_args( $query, array( 'wp_seed_event_organization_mode' => $mode ) );
+		divi_collection_assert( $ids === $frontend['post__in'] && $frontend === $rest, 'Organization selection differs for ' . $mode );
+	}
+} );
+
+divi_collection_case( 'legacy virtual organization clause is supported and explicit all clears it', function () {
+	$query = divi_collection_query( 'past' );
+	$query['meta_query'][] = array( 'key' => 'wp_seed_events_organization_mode', 'value' => 'participating', 'compare' => '=' );
+	$legacy = wp_seed_events_divi_apply_collection_query( $query );
+	divi_collection_assert( array( 3 ) === $legacy['post__in'] && ! isset( $legacy['meta_query'] ), 'Legacy virtual clause was not translated.' );
+	$explicit = wp_seed_events_divi_filter_collection_rest_query_args( $query, array( 'wp_seed_event_organization_mode' => 'all' ) );
+	divi_collection_assert( array( 9, 3 ) === $explicit['post__in'], 'Explicit all did not clear the virtual filter.' );
+	$invalid = wp_seed_events_divi_filter_collection_rest_query_args( $query, array( 'wp_seed_event_organization_mode' => array( 'participating' ) ) );
+	divi_collection_assert( $explicit === $invalid, 'Invalid control did not fall back to all.' );
+} );
+
+divi_collection_case( 'organization activates only a filtered event loop with native ordering', function () {
+	$query = array( 'post_type' => 'wp_seed_event', 'orderby' => 'date', 'order' => 'ASC' );
+	$all = array( 'wp_seed_event_organization_mode' => 'all' );
+	$participating = array( 'wp_seed_event_organization_mode' => 'participating' );
+	divi_collection_assert( $query === wp_seed_events_divi_filter_collection_rest_query_args( $query, $all ), 'Default all changed an existing native query.' );
+	$filtered = wp_seed_events_divi_filter_collection_rest_query_args( $query, $participating );
+	divi_collection_assert( array( 7, 3, 5 ) === $filtered['post__in'], 'Organization alone did not activate the parent collection.' );
+	$query['post_type'] = 'post';
+	divi_collection_assert( $query === wp_seed_events_divi_filter_collection_rest_query_args( $query, $participating ), 'A non-event loop changed.' );
 } );
 
 divi_collection_case( 'descending order reaches canonical query', function () {
