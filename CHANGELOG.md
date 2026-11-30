@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0-beta.13 — En préparation
+
+- Ajoute le filtre **Organisation des événements** dans le Loop Builder Divi 5. Les deux modes filtrés utilisent la collection native de fiches parentes.
+- Aligne la prévisualisation Divi sur le rendu public. Les collections sans filtre continuent d’inclure tous les événements, et les agendas par séance gardent leur fonctionnement.
+
+Voir les [notes de version](docs/RELEASE-0.2.0-beta.13.md).
+
 ## 0.2.0-beta.12 - 2026-11-29
 
 - Ajoute la case **Simple participation** à l’éditeur d’événement. Le défaut `organized` est implicite. Cocher la case enregistre `participating` sur l’événement parent.

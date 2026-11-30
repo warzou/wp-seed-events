@@ -1,6 +1,6 @@
 # WP Seed Events
 
-Version actuelle : `0.2.0-beta.12`
+Version du package : `0.2.0-beta.13`
 
 WP Seed Events est un plugin WordPress autonome pour administrer, publier et composer des evenements a occurrences multiples. Cette beta livre le lifecycle, les collections d'occurrences Gutenberg et Divi ainsi que l'updater WordPress natif, sans modifier le stockage canonique ni les contenus existants.
 
@@ -17,7 +17,7 @@ WP Seed Events est un plugin WordPress autonome pour administrer, publier et com
 - blocs Gutenberg Dates, Visuels, Document et Personnes ;
 - collections metier dans le Loop Builder Divi et le Query Loop Gutenberg ;
 - collections publiques plates d'occurrences ;
-- filtres type, statut et epinglage, tri par `1re date de l'evenement` et pagination ;
+- filtres type, statut, organisation et epinglage, tri par date et pagination ;
 - patterns Gutenberg `Carte compacte` et `Carte detaillee` modifiables librement.
 
 ## Statut beta
@@ -40,14 +40,14 @@ Astra et Spectra restent facultatifs. Spectra n'est pas installe sur le site de 
 ## Installation
 
 1. Sauvegarder les fichiers et la base WordPress.
-2. Installer `wp-seed-events-0.2.0-beta.12.zip` depuis Extensions > Ajouter une extension.
+2. Installer `wp-seed-events-0.2.0-beta.13.zip` depuis Extensions > Ajouter une extension.
 3. Activer WP Seed Events.
 4. Ouvrir une fiche evenement puis verifier son rendu public.
 
 ## Mise a jour depuis une alpha
 
 1. Conserver une copie exacte du dossier actif `wp-seed-events`.
-2. Remplacer le plugin avec le ZIP `wp-seed-events-0.2.0-beta.12.zip`.
+2. Remplacer le plugin avec le ZIP `wp-seed-events-0.2.0-beta.13.zip`.
 3. Verifier la version active, une fiche evenement, les collections, les ICS et les builders utilises.
 
 Le changement de version ne declenche aucune migration metier, republication de coordonnee ou modification des slugs existants. Beta.3 reconstruit uniquement les projections techniques du lifecycle v3 depuis les occurrences canoniques.
