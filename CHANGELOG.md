@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.13.1
+
+- Ajoute le filtre d’organisation et la portée « À venir ou passés » à la condition Divi **Événements disponibles**.
+- Conserve le comportement des conditions existantes et le schéma 6.
+
+Voir les [notes de version](docs/RELEASE-0.13.1.md).
+
 ## 0.13.0
 
 - Première version finale issue de 0.2.0-beta.13.

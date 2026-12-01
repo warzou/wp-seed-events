@@ -57,6 +57,7 @@
                 React.createElement('option', { value: 'upcoming' }, 'À venir'),
                 React.createElement('option', { value: 'to_schedule' }, 'À programmer'),
                 React.createElement('option', { value: 'past' }, 'Passés'),
+                React.createElement('option', { value: 'upcoming_or_past' }, 'À venir ou passés'),
                 React.createElement('option', { value: 'all' }, 'Tous')
             )),
             field('Types d’événement', React.createElement(
@@ -94,6 +95,17 @@
                 React.createElement('option', { value: 'all' }, 'Tous'),
                 React.createElement('option', { value: 'featured_only' }, 'Uniquement les événements épinglés'),
                 React.createElement('option', { value: 'exclude_featured' }, 'Exclure les événements épinglés')
+            )),
+            field('Mode d’organisation', React.createElement(
+                'select',
+                {
+                    value: settings.eventOrganizationMode || 'all',
+                    onChange: function (event) { updateSetting(props.setItem, 'eventOrganizationMode', event.target.value); },
+                    style: { width: '100%' }
+                },
+                React.createElement('option', { value: 'all' }, 'Tous'),
+                React.createElement('option', { value: 'organized' }, 'Organisé par nous'),
+                React.createElement('option', { value: 'participating' }, 'Nous participons')
             )),
             field('Nombre de résultats', React.createElement(
                 'div',
@@ -232,6 +244,7 @@
                     eventStatus: 'upcoming',
                     eventTypes: [],
                     eventPinned: 'all',
+                    eventOrganizationMode: 'all',
                     resultCountOperator: 'at_least',
                     resultCount: 1
                 },

@@ -133,6 +133,25 @@ check( 'Visual Builder mounts exactly, at-least and greater-than controls', () =
   assert.equal( item.conditionSettings.resultCount, 2 );
 } );
 
+check( 'Visual Builder reloads explicit organization and dated-union values', () => {
+  const name = 'wpSeedEventsHasResults';
+  const create = filters[ 'divi.fieldLibrary.conditionalDisplay.initialCustomItemEdit' ];
+  const render = filters[ 'divi.fieldLibrary.conditionalDisplay.customSettingsComponent' ];
+  let item = create( null, name, 'condition-2', 'OR' );
+  assert.equal( item.conditionSettings.eventOrganizationMode, 'all' );
+  const setItem = ( update ) => { item = update( item ); };
+  const selects = ( current ) => findAll( render( null, current, setItem ), ( node ) => node.type === 'select' );
+  const control = ( current, value ) => selects( current ).find( ( select ) =>
+    findAll( select, ( node ) => node.type === 'option' && node.props.value === value ).length > 0
+  );
+  control( item, 'participating' ).props.onChange( { target: { value: 'participating' } } );
+  control( item, 'upcoming_or_past' ).props.onChange( { target: { value: 'upcoming_or_past' } } );
+  item = JSON.parse( JSON.stringify( item ) );
+  assert.equal( control( item, 'participating' ).props.value, 'participating' );
+  assert.equal( control( item, 'upcoming_or_past' ).props.value, 'upcoming_or_past' );
+  delete item.conditionSettings.eventOrganizationMode;
+  assert.equal( control( item, 'organized' ).props.value, 'all' );
+} );
 check( 'PHP evaluator keeps the old default and exposes generic comparisons', () => {
   [
     "'resultCountOperator'] ?? 'at_least'",

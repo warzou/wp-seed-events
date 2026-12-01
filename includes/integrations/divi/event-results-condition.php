@@ -7,6 +7,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__, 2 ) . '/public/organization.php';
+
 function wp_seed_events_divi_event_results_condition_name() {
 	return 'wpSeedEventsHasResults';
 }
@@ -32,7 +34,7 @@ function wp_seed_events_divi_event_results_condition_settings( $settings ) {
 	$operator = sanitize_key( (string) ( $settings['resultCountOperator'] ?? 'at_least' ) );
 	$count    = absint( $settings['resultCount'] ?? 1 );
 
-	if ( ! in_array( $status, array( 'upcoming', 'to_schedule', 'past', 'all' ), true ) ) {
+	if ( ! in_array( $status, array( 'upcoming', 'to_schedule', 'past', 'upcoming_or_past', 'all' ), true ) ) {
 		$status = 'upcoming';
 	}
 
@@ -48,6 +50,7 @@ function wp_seed_events_divi_event_results_condition_settings( $settings ) {
 		'status'   => $status,
 		'types'    => $types,
 		'pinned'   => $pinned,
+		'organization_mode' => wp_seed_events_normalize_organization_mode( $settings['eventOrganizationMode'] ?? 'all', 'all' ),
 		'operator' => $operator,
 		'count'    => $count,
 	);
@@ -76,6 +79,8 @@ function wp_seed_events_divi_event_results_condition_query( $settings, $limit ) 
 		'types'          => $settings['types'],
 		'pinned_present' => true,
 		'pinned'         => $settings['pinned'],
+		'organization_mode_present' => true,
+		'organization_mode' => $settings['organization_mode'],
 	);
 
 	return wp_seed_events_divi_apply_collection_query( $args, '', $controls );
@@ -92,6 +97,31 @@ function wp_seed_events_divi_event_results_condition_query_limit( $operator, $co
 	return max( 1, $count + 1 );
 }
 
+/**
+ * Count up to the number needed by the condition. Both date scopes use the
+ * collection adapter and the union counts distinct event parents.
+ */
+function wp_seed_events_divi_event_results_condition_count( $settings, $limit ) {
+	if ( 'upcoming_or_past' !== $settings['status'] ) {
+		$ids = get_posts( wp_seed_events_divi_event_results_condition_query( $settings, $limit ) );
+		return is_array( $ids ) ? count( $ids ) : 0;
+	}
+
+	$parents = array();
+	foreach ( array( 'upcoming', 'past' ) as $status ) {
+		$settings['status'] = $status;
+		$ids = get_posts( wp_seed_events_divi_event_results_condition_query( $settings, $limit ) );
+		foreach ( (array) $ids as $id ) {
+			$parents[ $id ] = true;
+		}
+		if ( count( $parents ) >= $limit ) {
+			break;
+		}
+	}
+
+	return min( $limit, count( $parents ) );
+}
+
 /** Evaluate the optional cardinality rule against the canonical collection. */
 function wp_seed_events_divi_event_results_condition_matches_count( $settings ) {
 	$settings = wp_seed_events_divi_event_results_condition_settings( $settings );
@@ -101,8 +131,7 @@ function wp_seed_events_divi_event_results_condition_matches_count( $settings ) 
 	}
 
 	$limit  = wp_seed_events_divi_event_results_condition_query_limit( $settings['operator'], $settings['count'] );
-	$result = get_posts( wp_seed_events_divi_event_results_condition_query( $settings, $limit ) );
-	$found  = is_array( $result ) ? count( $result ) : 0;
+	$found  = wp_seed_events_divi_event_results_condition_count( $settings, $limit );
 
 	if ( 'equals' === $settings['operator'] ) {
 		return $found === $settings['count'];
@@ -124,7 +153,7 @@ function wp_seed_events_divi_event_results_condition_matches_count( $settings ) 
 function wp_seed_events_divi_event_results_condition_has_results( $settings ) {
 	$settings = wp_seed_events_divi_event_results_condition_settings( $settings );
 
-	return array() !== get_posts( wp_seed_events_divi_event_results_condition_query( $settings, 1 ) );
+	return 0 < wp_seed_events_divi_event_results_condition_count( $settings, 1 );
 }
 
 /** Evaluate the custom condition during Divi's server render. */

@@ -1,8 +1,8 @@
 # WP Seed Events
 
-Version du package : `0.13.0`
+Version du package : `0.13.1`
 
-WP Seed Events est un plugin WordPress autonome pour administrer, publier et composer des evenements a occurrences multiples. La version 0.13.0 stabilise les fonctionnalités validées en beta.13. Elle conserve le schéma 6, les événements, les occurrences, les collections Gutenberg et Divi ainsi que l’intégration des mises à jour WordPress.
+WP Seed Events est un plugin WordPress autonome pour administrer, publier et composer des evenements a occurrences multiples. La version 0.13.1 ajoute le mode d’organisation aux conditions de collection Divi. Elle conserve le schéma 6, les événements, les occurrences, les collections Gutenberg et Divi ainsi que l’intégration des mises à jour WordPress.
 
 ## Fonctionnalites principales
 
@@ -22,7 +22,7 @@ WP Seed Events est un plugin WordPress autonome pour administrer, publier et com
 
 ## Version stable
 
-La distribution de 0.13.0 se fait par téléversement manuel du ZIP vérifié dans WordPress. Le SHA-256 est joint à la release sous le nom `wp-seed-events-0.13.0-manual.sha256`. Ce nom empêche les clients existants de sélectionner automatiquement cette version depuis GitHub.
+La distribution de 0.13.1 se fait par téléversement manuel du ZIP vérifié dans WordPress. Le SHA-256 est joint à la release sous le nom `wp-seed-events-0.13.1-manual.sha256`. Ce nom empêche les clients existants de sélectionner automatiquement cette version depuis GitHub.
 
 ## Prerequis et surfaces supportees
 
@@ -40,17 +40,17 @@ Astra et Spectra restent facultatifs. Spectra n'est pas installe sur le site de 
 ## Installation
 
 1. Sauvegarder les fichiers et la base WordPress.
-2. Installer `wp-seed-events-0.13.0.zip` depuis Extensions > Ajouter une extension.
+2. Installer `wp-seed-events-0.13.1.zip` depuis Extensions > Ajouter une extension.
 3. Activer WP Seed Events.
 4. Ouvrir une fiche evenement puis verifier son rendu public.
 
-## Mise à jour depuis la beta.13
+## Mise à jour depuis 0.13.0
 
 1. Conserver une copie exacte du dossier actif `wp-seed-events`.
-2. Remplacer le plugin avec le ZIP `wp-seed-events-0.13.0.zip`.
+2. Remplacer le plugin avec le ZIP `wp-seed-events-0.13.1.zip`.
 3. Verifier la version active, une fiche evenement, les collections, les ICS et les builders utilises.
 
-Le passage de la beta.13 à 0.13.0 conserve le schéma 6. Vérifier l’index avant l’installation. Une installation plus ancienne doit suivre le guide de migration de sa version.
+Le passage de 0.13.0 à 0.13.1 conserve le schéma 6. Vérifier l’index avant l’installation. Une installation plus ancienne doit suivre le guide de migration de sa version.
 
 ## Rollback
 
@@ -101,4 +101,4 @@ Reinstaller la copie exacte du dossier plugin anterieur. Les evenements, metas e
 - [Dynamic Data](docs/PUBLIC-EVENT-DYNAMIC-DATA.md)
 - [Compatibilite et deprecations](docs/PUBLIC-API-COMPATIBILITY.md)
 
-Voir les [notes de version 0.13.0](docs/RELEASE-0.13.0.md), les [notes de version beta.12](docs/RELEASE-0.2.0-beta.12.md), les [notes de version beta.11](docs/RELEASE-0.2.0-beta.11.md), les [notes de version beta.10](docs/RELEASE-0.2.0-beta.10.md), le [guide de migration et de rollback](docs/MIGRATION-beta.9-to-beta.10.md) et le [changelog](CHANGELOG.md).
+Voir les [notes de version 0.13.1](docs/RELEASE-0.13.1.md), les [notes de version 0.13.0](docs/RELEASE-0.13.0.md), les [notes de version beta.12](docs/RELEASE-0.2.0-beta.12.md), les [notes de version beta.11](docs/RELEASE-0.2.0-beta.11.md), les [notes de version beta.10](docs/RELEASE-0.2.0-beta.10.md), le [guide de migration et de rollback](docs/MIGRATION-beta.9-to-beta.10.md) et le [changelog](CHANGELOG.md).

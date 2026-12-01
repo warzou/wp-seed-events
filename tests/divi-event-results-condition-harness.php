@@ -88,6 +88,11 @@ function wp_seed_events_divi_flatten_term_values( $values ) {
 
 function wp_seed_events_divi_apply_collection_query( $args, $orderby, $controls ) {
 	$GLOBALS['event_condition_queries'][] = compact( 'args', 'orderby', 'controls' );
+	if ( isset( $GLOBALS['event_condition_matrix'] ) ) {
+		$status = $args['meta_query'][0]['value'];
+		$mode   = $controls['organization_mode'];
+		$GLOBALS['event_condition_results'] = $GLOBALS['event_condition_matrix'][ $status ][ $mode ] ?? array();
+	}
 	$args['post__in'] = array( 101, 102 );
 	return $args;
 }
@@ -211,6 +216,48 @@ event_condition_case( 'zero cardinality is explicit and does not require an inve
 	event_condition_assert( ! wp_seed_events_divi_event_results_condition_matches_count( $exactly_zero ), 'One result matched exactly zero.' );
 } );
 
+event_condition_case( 'organization filters independently follow selection changes', function () use ( $settings ) {
+	foreach ( array( array(), array( 101 ), array( 102 ), array( 101, 102 ), array() ) as $ids ) {
+		$GLOBALS['event_condition_matrix']['upcoming'] = array(
+			'all' => $ids,
+			'organized' => array_values( array_intersect( $ids, array( 101 ) ) ),
+			'participating' => array_values( array_intersect( $ids, array( 102 ) ) ),
+		);
+		foreach ( array( 'organized' => 101, 'participating' => 102 ) as $mode => $id ) {
+			$condition = array_merge( $settings, array( 'eventOrganizationMode' => $mode ) );
+			event_condition_assert( in_array( $id, $ids, true ) === wp_seed_events_divi_event_results_condition_matches_count( $condition ), 'Wrong selection for ' . $mode );
+			$query = end( $GLOBALS['event_condition_queries'] );
+			event_condition_assert( $mode === $query['controls']['organization_mode'], 'Mode was not passed to the collection adapter.' );
+			event_condition_assert( 'publish' === $query['args']['post_status'], 'Public collection must exclude drafts.' );
+		}
+	}
+	unset( $GLOBALS['event_condition_matrix'] );
+	event_condition_assert( 'all' === wp_seed_events_divi_event_results_condition_settings( $settings )['organization_mode'], 'Legacy setting must include both modes.' );
+} );
+
+event_condition_case( 'dated union keeps both queries canonical and counts each parent once', function () {
+	$GLOBALS['event_condition_matrix'] = array(
+		'upcoming' => array( 'participating' => array( 101 ) ),
+		'past' => array( 'participating' => array( 101, 102 ) ),
+		'to_schedule' => array( 'participating' => array( 103 ) ),
+	);
+	$settings = array(
+		'eventStatus' => 'upcoming_or_past',
+		'eventOrganizationMode' => 'participating',
+		'eventPinned' => 'featured_only',
+		'eventTypes' => array( '11' ),
+		'resultCountOperator' => 'equals',
+		'resultCount' => 2,
+	);
+	event_condition_assert( wp_seed_events_divi_event_results_condition_matches_count( $settings ), 'Wrong union cardinality.' );
+	$queries = array_slice( $GLOBALS['event_condition_queries'], -2 );
+	event_condition_assert( 'upcoming' === $queries[0]['args']['meta_query'][0]['value'] && 'past' === $queries[1]['args']['meta_query'][0]['value'], 'Temporal scopes differ.' );
+	foreach ( $queries as $query ) {
+		$controls = $query['controls'];
+		event_condition_assert( 'featured_only' === $controls['pinned'] && array( '11' ) === $controls['types'], 'Other filters were dropped.' );
+	}
+	unset( $GLOBALS['event_condition_matrix'] );
+} );
 event_condition_case( 'other custom conditions remain untouched', function () {
 	event_condition_assert(
 		null === wp_seed_events_divi_evaluate_event_results_condition( null, 'otherCondition', array(), 'x' ),
