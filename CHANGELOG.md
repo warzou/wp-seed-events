@@ -1,6 +1,14 @@
 # Changelog
 
-## 0.2.0-beta.13 — En préparation
+## 0.13.0
+
+- Première version finale issue de 0.2.0-beta.13.
+- Schéma 6, occurrences et rendus publics conservés.
+- ZIP et empreinte SHA-256 publiés pour une installation manuelle contrôlée.
+
+Voir les [notes de version](docs/RELEASE-0.13.0.md).
+
+## 0.2.0-beta.13
 
 - Ajoute le filtre **Organisation des événements** dans le Loop Builder Divi 5. Les deux modes filtrés utilisent la collection native de fiches parentes.
 - Aligne la prévisualisation Divi sur le rendu public. Les collections sans filtre continuent d’inclure tous les événements, et les agendas par séance gardent leur fonctionnement.
